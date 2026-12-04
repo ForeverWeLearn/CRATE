@@ -3,8 +3,8 @@ import { SideBar } from "./components/SideBar";
 import { TopBar } from "./components/TopBar";
 import { Viewport3D } from "./components/Viewport3D";
 import {
-  type BinInstance,
   type BoxDims,
+  type BoxInstance,
   type BoxType,
   type CameraPreset,
   type CameraProjection,
@@ -34,8 +34,8 @@ function loadInitialWorkspace(): WorkspaceSnapshot {
       typeof parsed.crate.length === "number" &&
       typeof parsed.crate.width === "number" &&
       typeof parsed.crate.height === "number" &&
-      Array.isArray(parsed.binTypes) &&
-      Array.isArray(parsed.bins)
+      Array.isArray(parsed.boxTypes) &&
+      Array.isArray(parsed.boxes)
     ) {
       return parsed;
     }
@@ -70,7 +70,7 @@ export default function App() {
   const [dockOpen, setDockOpen] = useState(true);
   const [snapStep, setSnapStep] = useState(50);
   const [activeTypeId, setActiveTypeId] = useState<string | null>(
-    () => loadInitialWorkspace().binTypes[0]?.id ?? null,
+    () => loadInitialWorkspace().boxTypes[0]?.id ?? null,
   );
   const [placeholderRotatedY, setPlaceholderRotatedY] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -114,19 +114,19 @@ export default function App() {
     }
   }, [workspace]);
 
-  // Keep activeTypeId pointing to an existing bin type
+  // Keep activeTypeId pointing to an existing box type
   useEffect(() => {
-    if (workspace.binTypes.length === 0) {
+    if (workspace.boxTypes.length === 0) {
       if (activeTypeId !== null) setActiveTypeId(null);
       return;
     }
     if (
       !activeTypeId ||
-      !workspace.binTypes.some((t) => t.id === activeTypeId)
+      !workspace.boxTypes.some((t) => t.id === activeTypeId)
     ) {
-      setActiveTypeId(workspace.binTypes[0].id);
+      setActiveTypeId(workspace.boxTypes[0].id);
     }
-  }, [workspace.binTypes, activeTypeId]);
+  }, [workspace.boxTypes, activeTypeId]);
 
   const commitWorkspace = useCallback((next: WorkspaceSnapshot) => {
     setWorkspace((prev) => {
@@ -161,24 +161,24 @@ export default function App() {
   }, []);
 
   const stats = useMemo(
-    () => computePackingStats(workspace.crate, workspace.bins),
-    [workspace.crate, workspace.bins],
+    () => computePackingStats(workspace.crate, workspace.boxes),
+    [workspace.crate, workspace.boxes],
   );
 
   const activeType = useMemo(
-    () => workspace.binTypes.find((t) => t.id === activeTypeId) ?? null,
-    [workspace.binTypes, activeTypeId],
+    () => workspace.boxTypes.find((t) => t.id === activeTypeId) ?? null,
+    [workspace.boxTypes, activeTypeId],
   );
 
   const queuedCountByType = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const b of workspace.bins) {
+    for (const b of workspace.boxes) {
       if (!b.placed) {
         counts.set(b.typeId, (counts.get(b.typeId) ?? 0) + 1);
       }
     }
     return counts;
-  }, [workspace.bins]);
+  }, [workspace.boxes]);
 
   const activeQueuedCount = activeType
     ? (queuedCountByType.get(activeType.id) ?? 0)
@@ -191,18 +191,18 @@ export default function App() {
         width: Math.max(1, Math.round(nextCrate.width)),
         height: Math.max(1, Math.round(nextCrate.height)),
       };
-      const { bins: settledBins, unpackedCount } = settleAndValidateCrate(
+      const { boxes: settledBoxes, unpackedCount } = settleAndValidateCrate(
         sanitized,
-        workspace.bins,
+        workspace.boxes,
       );
       commitWorkspace({
         ...workspace,
         crate: sanitized,
-        bins: settledBins,
+        boxes: settledBoxes,
       });
       if (unpackedCount > 0) {
         showStatus(
-          `${unpackedCount} bin${unpackedCount > 1 ? "s" : ""} returned to queue to fit crate`,
+          `${unpackedCount} box${unpackedCount > 1 ? "s" : ""} returned to queue to fit crate`,
         );
       }
     },
@@ -210,22 +210,22 @@ export default function App() {
   );
 
   const handleUnpackAll = useCallback(() => {
-    const nextBins = workspace.bins.map((b) => ({
+    const nextBoxes = workspace.boxes.map((b) => ({
       ...b,
       placed: false,
       position: { x: 0, y: 0, z: 0 },
     }));
-    commitWorkspace({ ...workspace, bins: nextBins });
-    showStatus("All bins unpacked to queue");
+    commitWorkspace({ ...workspace, boxes: nextBoxes });
+    showStatus("All boxs unpacked to queue");
   }, [workspace, commitWorkspace, showStatus]);
 
-  const handleCreateBinType = useCallback(
+  const handleCreateBoxType = useCallback(
     (name: string, length: number, width: number, height: number) => {
       const id = `type-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
-      const color = pickNextAutoColor(workspace.binTypes);
+      const color = pickNextAutoColor(workspace.boxTypes);
       const newType: BoxType = { id, name, length, width, height, color };
-      const newBin: BinInstance = {
-        id: `bin-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+      const newBox: BoxInstance = {
+        id: `box-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
         typeId: id,
         placed: false,
         position: { x: 0, y: 0, z: 0 },
@@ -233,8 +233,8 @@ export default function App() {
       };
       commitWorkspace({
         ...workspace,
-        binTypes: [...workspace.binTypes, newType],
-        bins: [...workspace.bins, newBin],
+        boxTypes: [...workspace.boxTypes, newType],
+        boxes: [...workspace.boxes, newBox],
       });
       setActiveTypeId(id);
       setPlaceholderRotatedY(false);
@@ -242,7 +242,7 @@ export default function App() {
     [workspace, commitWorkspace],
   );
 
-  const handleUpdateBinType = useCallback(
+  const handleUpdateBoxType = useCallback(
     (
       typeId: string,
       name: string,
@@ -250,17 +250,17 @@ export default function App() {
       width: number,
       height: number,
     ) => {
-      const nextTypes = workspace.binTypes.map((t) =>
+      const nextTypes = workspace.boxTypes.map((t) =>
         t.id === typeId ? { ...t, name, length, width, height } : t,
       );
-      const updatedBins = workspace.bins.map((b) => {
+      const updatedBoxes = workspace.boxes.map((b) => {
         if (b.typeId !== typeId) return b;
-        // Preserve whether the placed bin was rotated 90° on Y
+        // Preserve whether the placed box was rotated 90° on Y
         const wasRotatedY =
           b.placed &&
           b.dimensions.l !== b.dimensions.w &&
           b.dimensions.l ===
-            workspace.binTypes.find((t) => t.id === typeId)?.width;
+            workspace.boxTypes.find((t) => t.id === typeId)?.width;
         return {
           ...b,
           dimensions: wasRotatedY
@@ -268,47 +268,47 @@ export default function App() {
             : { l: length, h: height, w: width },
         };
       });
-      const { bins: settledBins, unpackedCount } = settleAndValidateCrate(
+      const { boxes: settledBoxes, unpackedCount } = settleAndValidateCrate(
         workspace.crate,
-        updatedBins,
+        updatedBoxes,
       );
       commitWorkspace({
         ...workspace,
-        binTypes: nextTypes,
-        bins: settledBins,
+        boxTypes: nextTypes,
+        boxes: settledBoxes,
       });
       if (unpackedCount > 0) {
         showStatus(
-          `${unpackedCount} resized bin${unpackedCount > 1 ? "s" : ""} returned to queue`,
+          `${unpackedCount} resized box${unpackedCount > 1 ? "s" : ""} returned to queue`,
         );
       }
     },
     [workspace, commitWorkspace, showStatus],
   );
 
-  const handleDeleteBinType = useCallback(
+  const handleDeleteBoxesType = useCallback(
     (typeId: string) => {
-      const nextTypes = workspace.binTypes.filter((t) => t.id !== typeId);
-      const remaining = workspace.bins.filter((b) => b.typeId !== typeId);
-      const { bins: settledBins } = settleAndValidateCrate(
+      const nextTypes = workspace.boxTypes.filter((t) => t.id !== typeId);
+      const remaining = workspace.boxes.filter((b) => b.typeId !== typeId);
+      const { boxes: settledBoxes } = settleAndValidateCrate(
         workspace.crate,
         remaining,
       );
       commitWorkspace({
         ...workspace,
-        binTypes: nextTypes,
-        bins: settledBins,
+        boxTypes: nextTypes,
+        boxes: settledBoxes,
       });
     },
     [workspace, commitWorkspace],
   );
 
-  const handleAddBinInstance = useCallback(
+  const handleAddBoxInstance = useCallback(
     (typeId: string) => {
-      const bt = workspace.binTypes.find((t) => t.id === typeId);
+      const bt = workspace.boxTypes.find((t) => t.id === typeId);
       if (!bt) return;
-      const newBin: BinInstance = {
-        id: `bin-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      const newBox: BoxInstance = {
+        id: `box-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
         typeId: bt.id,
         placed: false,
         position: { x: 0, y: 0, z: 0 },
@@ -316,7 +316,7 @@ export default function App() {
       };
       commitWorkspace({
         ...workspace,
-        bins: [...workspace.bins, newBin],
+        boxes: [...workspace.boxes, newBox],
       });
     },
     [workspace, commitWorkspace],
@@ -324,43 +324,43 @@ export default function App() {
 
   const handleRemoveUnpackedOrLastInstance = useCallback(
     (typeId: string) => {
-      const ofType = workspace.bins.filter((b) => b.typeId === typeId);
+      const ofType = workspace.boxes.filter((b) => b.typeId === typeId);
       if (ofType.length === 0) return;
       const target = ofType.find((b) => !b.placed) ?? ofType[ofType.length - 1];
-      const remaining = workspace.bins.filter((b) => b.id !== target.id);
-      const { bins: settledBins } = settleAndValidateCrate(
+      const remaining = workspace.boxes.filter((b) => b.id !== target.id);
+      const { boxes: settledBoxes } = settleAndValidateCrate(
         workspace.crate,
         remaining,
       );
       commitWorkspace({
         ...workspace,
-        bins: settledBins,
+        boxes: settledBoxes,
       });
     },
     [workspace, commitWorkspace],
   );
 
-  // Left-click: place one queued bin of activeType at placeholder pose
+  // Left-click: place one queued box of activeType at placeholder pose
   const handlePlaceAt = useCallback(
     (pos: GridPos, dims: BoxDims) => {
       if (!activeType) return;
-      const nextQueued = workspace.bins.find(
+      const nextQueued = workspace.boxes.find(
         (b) => b.typeId === activeType.id && !b.placed,
       );
       if (!nextQueued) {
-        showStatus("No queued bins left for selected box type");
+        showStatus("No queued boxs left for selected box type");
         return;
       }
-      const updated = workspace.bins.map((b) =>
+      const updated = workspace.boxes.map((b) =>
         b.id === nextQueued.id
           ? { ...b, placed: true, position: pos, dimensions: dims }
           : b,
       );
-      const { bins: settledBins } = settleAndValidateCrate(
+      const { boxes: settledBoxes } = settleAndValidateCrate(
         workspace.crate,
         updated,
       );
-      commitWorkspace({ ...workspace, bins: settledBins });
+      commitWorkspace({ ...workspace, boxes: settledBoxes });
     },
     [activeType, workspace, commitWorkspace, showStatus],
   );
@@ -370,19 +370,19 @@ export default function App() {
     setPlaceholderRotatedY((r) => !r);
   }, []);
 
-  // Middle-click: unpack bin cursor points at
-  const handleUnpackBin = useCallback(
-    (binId: string) => {
-      const updated = workspace.bins.map((b) =>
-        b.id === binId
+  // Middle-click: unpack box cursor points at
+  const handleUnpackBox = useCallback(
+    (boxId: string) => {
+      const updated = workspace.boxes.map((b) =>
+        b.id === boxId
           ? { ...b, placed: false, position: { x: 0, y: 0, z: 0 } }
           : b,
       );
-      const { bins: settledBins } = settleAndValidateCrate(
+      const { boxes: settledBoxes } = settleAndValidateCrate(
         workspace.crate,
         updated,
       );
-      commitWorkspace({ ...workspace, bins: settledBins });
+      commitWorkspace({ ...workspace, boxes: settledBoxes });
     },
     [workspace, commitWorkspace],
   );
@@ -433,13 +433,13 @@ export default function App() {
         onToggleDock={() => setDockOpen((o) => !o)}
       />
 
-      <main className="flex-1 min-h-0 flex flex-col sm:flex-row overflow-hidden relative">
+      <main className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative">
         {/* Packing Viewport */}
         <div className="relative flex-1 min-w-0 min-h-0">
           <Viewport3D
             crate={workspace.crate}
-            binTypes={workspace.binTypes}
-            bins={workspace.bins}
+            boxTypes={workspace.boxTypes}
+            boxes={workspace.boxes}
             activeType={activeType}
             activeQueuedCount={activeQueuedCount}
             placeholderRotatedY={placeholderRotatedY}
@@ -449,7 +449,7 @@ export default function App() {
             cameraPresetTrigger={cameraPresetTrigger}
             onPlaceAt={handlePlaceAt}
             onRotatePlaceholder={handleRotatePlaceholder}
-            onUnpackBin={handleUnpackBin}
+            onUnpackBox={handleUnpackBox}
             onStatusMessage={showStatus}
           />
 
@@ -461,29 +461,29 @@ export default function App() {
           )}
 
           {/* Canvas Bottom Toolbox — Box Type Switch */}
-          {workspace.binTypes.length > 0 && (
+          {workspace.boxTypes.length > 0 && (
             <fieldset
               className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center max-w-[92%] border border-foreground bg-background"
               aria-label="Box type selector"
             >
-              {workspace.binTypes.map((bt, _idx) => {
-                const queued = queuedCountByType.get(bt.id) ?? 0;
-                const isActive = bt.id === activeType?.id;
+              {workspace.boxTypes.map((box, _idx) => {
+                const queued = queuedCountByType.get(box.id) ?? 0;
+                const isActive = box.id === activeType?.id;
                 return (
                   <button
-                    key={bt.id}
+                    key={box.id}
                     type="button"
                     onClick={() => {
-                      setActiveTypeId(bt.id);
+                      setActiveTypeId(box.id);
                       setPlaceholderRotatedY(false);
                     }}
-                    className={`min-h-10 px-3 flex items-center gap-2 ${isActive && "bg-foreground text-background"}`}
+                    className={`min-h-10 px-3 flex items-center gap-2 ${isActive && "bg-foreground text-background border-foreground"}`}
                   >
                     <span
                       className={`w-4 h-4 shrink-0 border ${isActive ? "border-background" : "border-foreground"}`}
-                      style={{ backgroundColor: bt.color }}
+                      style={{ backgroundColor: box.color }}
                     />
-                    <span>{bt.name}</span>
+                    <span>{box.name}</span>
                     <span className={isActive ? "opacity-80" : "text-muted"}>
                       {queued}
                     </span>
@@ -499,8 +499,8 @@ export default function App() {
           <SideBar
             crate={workspace.crate}
             stats={stats}
-            boxTypes={workspace.binTypes}
-            bins={workspace.bins}
+            boxTypes={workspace.boxTypes}
+            boxes={workspace.boxes}
             activeTypeId={activeType?.id ?? null}
             onSelectActiveType={(id) => {
               setActiveTypeId(id);
@@ -508,10 +508,10 @@ export default function App() {
             }}
             onUpdateCrate={handleUpdateCrate}
             onUnpackAll={handleUnpackAll}
-            onCreateBinType={handleCreateBinType}
-            onUpdateBinType={handleUpdateBinType}
-            onDeleteBinType={handleDeleteBinType}
-            onAddBinInstance={handleAddBinInstance}
+            onCreateBoxType={handleCreateBoxType}
+            onUpdateBoxType={handleUpdateBoxType}
+            onDeleteBoxType={handleDeleteBoxesType}
+            onAddBoxInstance={handleAddBoxInstance}
             onRemoveUnpackedOrLastInstance={handleRemoveUnpackedOrLastInstance}
           />
         )}

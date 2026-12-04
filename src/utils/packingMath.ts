@@ -1,7 +1,7 @@
 import {
-  BIN_COLOR_PALETTE,
-  type BinInstance,
+  BOX_COLOR_PALETTE,
   type BoxDims,
+  type BoxInstance,
   type BoxType,
   type CrateSpec,
   type GridPos,
@@ -67,7 +67,7 @@ export interface GravityResult {
 
 /**
  * Snaps candidate (x, z) to 1-unit grid inside crate XZ bounds,
- * drops bin via gravity onto crate floor or highest overlapping bin below,
+ * drops box via gravity onto crate floor or highest overlapping box below,
  * and checks crate ceiling height clearance.
  */
 export function computeGravityPlacement(
@@ -75,8 +75,8 @@ export function computeGravityPlacement(
   rawZ: number,
   dims: BoxDims,
   crate: CrateSpec,
-  bins: BinInstance[],
-  ignoreBinId?: string,
+  boxs: BoxInstance[],
+  ignoreBoxId?: string,
   snapStep = 1,
 ): GravityResult {
   const { x, z, fitsXZ } = clampXZToCrate(rawX, rawZ, dims, crate, snapStep);
@@ -89,8 +89,8 @@ export function computeGravityPlacement(
   }
 
   let dropY = 0;
-  for (const other of bins) {
-    if (!other.placed || other.id === ignoreBinId) continue;
+  for (const other of boxs) {
+    if (!other.placed || other.id === ignoreBoxId) continue;
     if (
       aabbOverlap2D(
         x,
@@ -131,8 +131,8 @@ export function getOrientedDims(bt: BoxType, rotatedY: boolean): BoxDims {
 export function findFirstFitPosition(
   dims: BoxDims,
   crate: CrateSpec,
-  bins: BinInstance[],
-  ignoreBinId?: string,
+  boxs: BoxInstance[],
+  ignoreBoxId?: string,
 ): GridPos | null {
   if (dims.l > crate.length || dims.w > crate.width || dims.h > crate.height) {
     return null;
@@ -146,8 +146,8 @@ export function findFirstFitPosition(
   if (maxX >= 0) xSet.add(maxX);
   if (maxZ >= 0) zSet.add(maxZ);
 
-  for (const b of bins) {
-    if (!b.placed || b.id === ignoreBinId) continue;
+  for (const b of boxs) {
+    if (!b.placed || b.id === ignoreBoxId) continue;
     const endX = b.position.x + b.dimensions.l;
     const endZ = b.position.z + b.dimensions.w;
     if (endX <= maxX) xSet.add(endX);
@@ -163,7 +163,7 @@ export function findFirstFitPosition(
 
   for (const z of zs) {
     for (const x of xs) {
-      const res = computeGravityPlacement(x, z, dims, crate, bins, ignoreBinId);
+      const res = computeGravityPlacement(x, z, dims, crate, boxs, ignoreBoxId);
       if (!res.isValid) continue;
       if (
         !best ||
@@ -182,14 +182,14 @@ export function findFirstFitPosition(
 }
 
 /**
- * Re-settles all placed bins from bottom to top after a bin removal, move, or crate resize.
- * Any bin that no longer fits inside the crate or collides is returned to the unpacked queue.
+ * Re-settles all placed boxs from bottom to top after a box removal, move, or crate resize.
+ * Any box that no longer fits inside the crate or collides is returned to the unpacked queue.
  */
 export function settleAndValidateCrate(
   crate: CrateSpec,
-  bins: BinInstance[],
-): { bins: BinInstance[]; unpackedCount: number } {
-  const placed = bins
+  boxs: BoxInstance[],
+): { boxes: BoxInstance[]; unpackedCount: number } {
+  const placed = boxs
     .filter((b) => b.placed)
     .sort(
       (a, b) =>
@@ -198,10 +198,10 @@ export function settleAndValidateCrate(
         a.position.x - b.position.x,
     );
 
-  const settled: BinInstance[] = [];
+  const settled: BoxInstance[] = [];
   let unpackedCount = 0;
 
-  const updatedById = new Map<string, BinInstance>();
+  const updatedById = new Map<string, BoxInstance>();
 
   for (const b of placed) {
     const fitsXZ =
@@ -238,29 +238,29 @@ export function settleAndValidateCrate(
       continue;
     }
 
-    const nextBin: BinInstance = {
+    const nextBox: BoxInstance = {
       ...b,
       placed: true,
       position: res.position,
     };
-    settled.push(nextBin);
-    updatedById.set(b.id, nextBin);
+    settled.push(nextBox);
+    updatedById.set(b.id, nextBox);
   }
 
-  const nextBins = bins.map((b) => updatedById.get(b.id) ?? b);
-  return { bins: nextBins, unpackedCount };
+  const nextBoxes = boxs.map((b) => updatedById.get(b.id) ?? b);
+  return { boxes: nextBoxes, unpackedCount };
 }
 
 export function computePackingStats(
   crate: CrateSpec,
-  bins: BinInstance[],
+  boxs: BoxInstance[],
 ): PackingStats {
   const crateVolume = crate.length * crate.width * crate.height;
   let packedVolume = 0;
   let packedCount = 0;
   let unpackedCount = 0;
 
-  for (const b of bins) {
+  for (const b of boxs) {
     if (b.placed) {
       packedCount++;
       packedVolume += b.dimensions.l * b.dimensions.h * b.dimensions.w;
@@ -280,13 +280,13 @@ export function computePackingStats(
     utilizationPercent,
     packedCount,
     unpackedCount,
-    totalCount: bins.length,
+    totalCount: boxs.length,
   };
 }
 
 export function pickNextAutoColor(existingTypes: BoxType[]): string {
   const used = new Set(existingTypes.map((t) => t.color));
-  const unused = BIN_COLOR_PALETTE.find((c) => !used.has(c));
+  const unused = BOX_COLOR_PALETTE.find((c) => !used.has(c));
   if (unused) return unused;
-  return BIN_COLOR_PALETTE[existingTypes.length % BIN_COLOR_PALETTE.length];
+  return BOX_COLOR_PALETTE[existingTypes.length % BOX_COLOR_PALETTE.length];
 }

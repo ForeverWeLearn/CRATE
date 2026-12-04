@@ -2,7 +2,7 @@ import { Check, Edit3, Minus, Plus, Trash2 } from "lucide-react";
 import type React from "react";
 import { useState } from "react";
 import type {
-  BinInstance,
+  BoxInstance,
   BoxType,
   CrateSpec,
   PackingStats,
@@ -12,26 +12,26 @@ interface SideBarProps {
   crate: CrateSpec;
   stats: PackingStats;
   boxTypes: BoxType[];
-  bins: BinInstance[];
+  boxes: BoxInstance[];
   activeTypeId: string | null;
   onSelectActiveType: (typeId: string) => void;
   onUpdateCrate: (next: CrateSpec) => void;
   onUnpackAll: () => void;
-  onCreateBinType: (
+  onCreateBoxType: (
     name: string,
     length: number,
     width: number,
     height: number,
   ) => void;
-  onUpdateBinType: (
+  onUpdateBoxType: (
     typeId: string,
     name: string,
     length: number,
     width: number,
     height: number,
   ) => void;
-  onDeleteBinType: (typeId: string) => void;
-  onAddBinInstance: (typeId: string) => void;
+  onDeleteBoxType: (typeId: string) => void;
+  onAddBoxInstance: (typeId: string) => void;
   onRemoveUnpackedOrLastInstance: (typeId: string) => void;
 }
 
@@ -45,15 +45,15 @@ export const SideBar: React.FC<SideBarProps> = ({
   crate,
   stats,
   boxTypes,
-  bins,
+  boxes,
   activeTypeId,
   onSelectActiveType,
   onUpdateCrate,
   onUnpackAll,
-  onCreateBinType,
-  onUpdateBinType,
-  onDeleteBinType,
-  onAddBinInstance,
+  onCreateBoxType,
+  onUpdateBoxType,
+  onDeleteBoxType,
+  onAddBoxInstance,
   onRemoveUnpackedOrLastInstance,
 }) => {
   const [showNewTypeForm, setShowNewTypeForm] = useState(false);
@@ -81,7 +81,7 @@ export const SideBar: React.FC<SideBarProps> = ({
     const label =
       newName.trim() ||
       `BOX-${String.fromCharCode(65 + (boxTypes.length % 26))}`;
-    onCreateBinType(label.toUpperCase(), l, w, h);
+    onCreateBoxType(label.toUpperCase(), l, w, h);
     setNewName("");
     setShowNewTypeForm(false);
   };
@@ -99,29 +99,29 @@ export const SideBar: React.FC<SideBarProps> = ({
     const w = parsePositiveInt(editW, bt.width);
     const h = parsePositiveInt(editH, bt.height);
     const name = editName.trim().toUpperCase() || bt.name;
-    onUpdateBinType(bt.id, name, l, w, h);
+    onUpdateBoxType(bt.id, name, l, w, h);
     setEditingTypeId(null);
   };
 
   return (
-    <aside className="w-full sm:w-92 shrink-0 h-full flex flex-col border-l overflow-hidden z-10">
+    <aside className="w-full lg:w-100 shrink-0 h-full flex flex-col border-l overflow-hidden z-10">
       {/* Scrollable Sections */}
       <div className="flex-1 overflow-y-auto divide-y divide-border">
         {/* SECTION 1: CRATE DIMENSIONS */}
-        <section className="p-4 space-y-2">
+        <section className="p-4 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold tracking-wide">CRATE</h2>
             <button
               type="button"
               onClick={onUnpackAll}
               disabled={stats.packedCount === 0}
-              className="px-2"
+              className="px-4 min-h-10"
             >
               CLEAR
             </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 border">
             {(
               [
                 { key: "length", label: "L" },
@@ -148,13 +148,13 @@ export const SideBar: React.FC<SideBarProps> = ({
         </section>
 
         {/* SECTION 2: BOX TYPES */}
-        <section className="p-4 space-y-3">
+        <section className="p-4 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-bold tracking-wide">BOXES</h2>
             <button
               type="button"
               onClick={() => setShowNewTypeForm((v) => !v)}
-              className="px-4 bg-foreground text-background flex items-center gap-1.5"
+              className="px-4 min-h-10 bg-foreground text-background"
             >
               <span>{showNewTypeForm ? "CANCEL" : "NEW"}</span>
             </button>
@@ -222,11 +222,11 @@ export const SideBar: React.FC<SideBarProps> = ({
           )}
 
           {/* Box Cards */}
-          <div className="space-y-2">
+          <div className="border">
             {boxTypes.map((box) => {
-              const typeBins = bins.filter((b) => b.typeId === box.id);
-              const queuedCount = typeBins.filter((b) => !b.placed).length;
-              const packedCount = typeBins.length - queuedCount;
+              const typeBoxes = boxes.filter((b) => b.typeId === box.id);
+              const queuedCount = typeBoxes.filter((b) => !b.placed).length;
+              const packedCount = typeBoxes.length - queuedCount;
               const isEditing = editingTypeId === box.id;
               const isActive = box.id === activeTypeId;
 
@@ -279,7 +279,7 @@ export const SideBar: React.FC<SideBarProps> = ({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onDeleteBinType(box.id)}
+                        onClick={() => onDeleteBoxType(box.id)}
                         title="Delete box type"
                         aria-label="Delete box type"
                         className="min-h-8 min-w-8 flex items-center justify-center"
@@ -347,7 +347,7 @@ export const SideBar: React.FC<SideBarProps> = ({
                   {/* Quantity Row */}
                   <div className="w-full px-2 py-2 flex items-center justify-between gap-2">
                     <span className="font-bold text-muted">
-                      {packedCount} / {typeBins.length}
+                      {packedCount} / {typeBoxes.length}
                     </span>
                     <div className="flex items-center gap-1">
                       <button
@@ -356,8 +356,8 @@ export const SideBar: React.FC<SideBarProps> = ({
                           onRemoveUnpackedOrLastInstance(box.id);
                           e.stopPropagation();
                         }}
-                        disabled={typeBins.length === 0}
-                        title="Remove one bin"
+                        disabled={typeBoxes.length === 0}
+                        title="Remove one box"
                         aria-label={`Remove one ${box.name}`}
                         className="min-h-8 min-w-8"
                       >
@@ -366,10 +366,10 @@ export const SideBar: React.FC<SideBarProps> = ({
                       <button
                         type="button"
                         onClick={(e) => {
-                          onAddBinInstance(box.id);
+                          onAddBoxInstance(box.id);
                           e.stopPropagation();
                         }}
-                        title="Add one bin"
+                        title="Add one box"
                         aria-label={`Add one ${box.name}`}
                         className="min-h-8 min-w-8 flex items-center justify-center"
                       >

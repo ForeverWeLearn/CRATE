@@ -25,7 +25,7 @@ export interface BoxType {
   color: string;
 }
 
-export interface BinInstance {
+export interface BoxInstance {
   id: string;
   typeId: string;
   placed: boolean;
@@ -48,7 +48,7 @@ export interface PackingStats {
 }
 
 export interface DragGhostState {
-  binId: string;
+  boxId: string;
   typeId: string;
   color: string;
   position: GridPos;
@@ -58,21 +58,23 @@ export interface DragGhostState {
 
 export interface WorkspaceSnapshot {
   crate: CrateSpec;
-  binTypes: BoxType[];
-  bins: BinInstance[];
+  boxTypes: BoxType[];
+  boxes: BoxInstance[];
 }
 
-export const BIN_COLOR_PALETTE: string[] = [
-  "#EA580C", // Safety Orange
-  "#2563EB", // Signal Blue
-  "#16A34A", // Industrial Green
-  "#CA8A04", // Amber Yellow
-  "#DC2626", // Crimson Red
-  "#0891B2", // Cyan
-  "#9333EA", // Violet
-  "#DB2777", // Magenta
-  "#65A30D", // Lime
-  "#0D9488", // Teal
+export const BOX_COLOR_PALETTE: string[] = [
+  "#ff609c",
+  "#d374fe",
+  "#927efc",
+  "#59aaf8",
+  "#3ecce2",
+  "#5bce58",
+  "#96cc26",
+  "#e8b631",
+  "#eba941",
+  "#e78b2e",
+  "#fd704d",
+  "#fb6254",
 ];
 
 export const DEFAULT_CRATE: CrateSpec = {
@@ -83,14 +85,14 @@ export const DEFAULT_CRATE: CrateSpec = {
 
 export const INITIAL_SNAPSHOT: WorkspaceSnapshot = {
   crate: { ...DEFAULT_CRATE },
-  binTypes: [
+  boxTypes: [
     {
       id: "type-a",
       name: "BOX-A",
       length: 400,
       width: 400,
       height: 300,
-      color: BIN_COLOR_PALETTE[0],
+      color: BOX_COLOR_PALETTE[0],
     },
     {
       id: "type-b",
@@ -98,7 +100,7 @@ export const INITIAL_SNAPSHOT: WorkspaceSnapshot = {
       length: 600,
       width: 400,
       height: 250,
-      color: BIN_COLOR_PALETTE[1],
+      color: BOX_COLOR_PALETTE[1],
     },
     {
       id: "type-c",
@@ -106,75 +108,75 @@ export const INITIAL_SNAPSHOT: WorkspaceSnapshot = {
       length: 300,
       width: 200,
       height: 200,
-      color: BIN_COLOR_PALETTE[2],
+      color: BOX_COLOR_PALETTE[2],
     },
   ],
-  bins: [
+  boxes: [
     {
-      id: "bin-1",
+      id: "box-1",
       typeId: "type-a",
       placed: true,
       position: { x: 0, y: 0, z: 0 },
       dimensions: { l: 400, h: 300, w: 400 },
     },
     {
-      id: "bin-2",
+      id: "box-2",
       typeId: "type-a",
       placed: true,
       position: { x: 400, y: 0, z: 0 },
       dimensions: { l: 400, h: 300, w: 400 },
     },
     {
-      id: "bin-3",
+      id: "box-3",
       typeId: "type-a",
       placed: false,
       position: { x: 0, y: 0, z: 0 },
       dimensions: { l: 400, h: 300, w: 400 },
     },
     {
-      id: "bin-4",
+      id: "box-4",
       typeId: "type-a",
       placed: false,
       position: { x: 0, y: 0, z: 0 },
       dimensions: { l: 400, h: 300, w: 400 },
     },
     {
-      id: "bin-5",
+      id: "box-5",
       typeId: "type-b",
       placed: true,
       position: { x: 0, y: 0, z: 400 },
       dimensions: { l: 600, h: 250, w: 400 },
     },
     {
-      id: "bin-6",
+      id: "box-6",
       typeId: "type-b",
       placed: false,
       position: { x: 0, y: 0, z: 0 },
       dimensions: { l: 600, h: 250, w: 400 },
     },
     {
-      id: "bin-7",
+      id: "box-7",
       typeId: "type-b",
       placed: false,
       position: { x: 0, y: 0, z: 0 },
       dimensions: { l: 600, h: 250, w: 400 },
     },
     {
-      id: "bin-8",
+      id: "box-8",
       typeId: "type-c",
       placed: false,
       position: { x: 0, y: 0, z: 0 },
       dimensions: { l: 300, h: 200, w: 200 },
     },
     {
-      id: "bin-9",
+      id: "box-9",
       typeId: "type-c",
       placed: false,
       position: { x: 0, y: 0, z: 0 },
       dimensions: { l: 300, h: 200, w: 200 },
     },
     {
-      id: "bin-10",
+      id: "box-10",
       typeId: "type-c",
       placed: false,
       position: { x: 0, y: 0, z: 0 },

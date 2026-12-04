@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type {
-  BinInstance,
   BoxDims,
+  BoxInstance,
   BoxType,
   CameraPreset,
   CameraProjection,
@@ -17,8 +17,8 @@ import { computeGravityPlacement, getOrientedDims } from "../utils/packingMath";
 
 interface Viewport3DProps {
   crate: CrateSpec;
-  binTypes: BoxType[];
-  bins: BinInstance[];
+  boxTypes: BoxType[];
+  boxes: BoxInstance[];
   activeType: BoxType | null;
   activeQueuedCount: number;
   placeholderRotatedY: boolean;
@@ -28,7 +28,7 @@ interface Viewport3DProps {
   cameraPresetTrigger: { preset: CameraPreset; seq: number };
   onPlaceAt: (pos: GridPos, dims: BoxDims) => void;
   onRotatePlaceholder: () => void;
-  onUnpackBin: (binId: string) => void;
+  onUnpackBox: (boxId: string) => void;
   onStatusMessage: (msg: string | null) => void;
 }
 
@@ -86,8 +86,8 @@ function disposeObject3D(root: THREE.Object3D) {
 
 export const Viewport3D: React.FC<Viewport3DProps> = ({
   crate,
-  binTypes,
-  bins,
+  boxTypes,
+  boxes,
   activeType,
   activeQueuedCount,
   placeholderRotatedY,
@@ -97,7 +97,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   cameraPresetTrigger,
   onPlaceAt,
   onRotatePlaceholder,
-  onUnpackBin,
+  onUnpackBox,
   onStatusMessage,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -107,8 +107,8 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   // Latest state refs so WebGL lifecycle never tears down on React state changes
   const stateRef = useRef({
     crate,
-    binTypes,
-    bins,
+    boxTypes,
+    boxes,
     activeType,
     activeQueuedCount,
     placeholderRotatedY,
@@ -117,14 +117,14 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     projection,
     onPlaceAt,
     onRotatePlaceholder,
-    onUnpackBin,
+    onUnpackBox,
     onStatusMessage,
   });
 
   stateRef.current = {
     crate,
-    binTypes,
-    bins,
+    boxTypes,
+    boxes,
     activeType,
     activeQueuedCount,
     placeholderRotatedY,
@@ -133,13 +133,13 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     projection,
     onPlaceAt,
     onRotatePlaceholder,
-    onUnpackBin,
+    onUnpackBox,
     onStatusMessage,
   };
 
   const sceneApiRef = useRef<{
     rebuildCrate: () => void;
-    rebuildBins: () => void;
+    rebuildBoxes: () => void;
     updateTheme: () => void;
     switchProjection: (proj: CameraProjection) => void;
     applyCameraPreset: (preset: CameraPreset) => void;
@@ -227,15 +227,15 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     };
 
     const crateGroup = new THREE.Group();
-    const binsGroup = new THREE.Group();
+    const boxesGroup = new THREE.Group();
     const ghostGroup = new THREE.Group();
     ghostGroup.visible = false;
 
     scene.add(crateGroup);
-    scene.add(binsGroup);
+    scene.add(boxesGroup);
     scene.add(ghostGroup);
 
-    const binMeshById = new Map<string, THREE.Mesh>();
+    const boxMeshById = new Map<string, THREE.Mesh>();
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
     const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -247,7 +247,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     let isTransitioning = false;
     let lastFrameTime = performance.now();
     let lastPointer: { clientX: number; clientY: number } | null = null;
-    let hoveredBinId: string | null = null;
+    let hoveredBoxId: string | null = null;
     let pointerDownInfo: { button: number; x: number; y: number } | null = null;
     let isCameraDragging = false;
 
@@ -438,9 +438,9 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     function updateTheme() {
       const isDark = stateRef.current.theme === "dark";
-      scene.background = new THREE.Color(isDark ? 0x0a0a0a : 0xf4f4f4);
+      scene.background = new THREE.Color(isDark ? 0x0a0a0a : 0xffffff);
       rebuildCrate();
-      rebuildBins();
+      rebuildBoxes();
       refreshHoverPlaceholder();
       requestRender();
     }
@@ -571,34 +571,38 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       requestRender();
     }
 
-    function rebuildBins() {
-      disposeObject3D(binsGroup);
-      binsGroup.clear();
-      binMeshById.clear();
+    function rebuildBoxes() {
+      disposeObject3D(boxesGroup);
+      boxesGroup.clear();
+      boxMeshById.clear();
 
-      const { bins: currentBins, binTypes: types, theme: t } = stateRef.current;
+      const {
+        boxes: currentBoxes,
+        boxTypes: types,
+        theme: t,
+      } = stateRef.current;
       const isDark = t === "dark";
       const typeMap = new Map(types.map((bt) => [bt.id, bt]));
 
-      for (const bin of currentBins) {
-        if (!bin.placed) continue;
-        const bt = typeMap.get(bin.typeId);
+      for (const box of currentBoxes) {
+        if (!box.placed) continue;
+        const bt = typeMap.get(box.typeId);
         const color = bt?.color ?? "#737373";
-        const isHovered = bin.id === hoveredBinId;
+        const isHovered = box.id === hoveredBoxId;
 
         const geo = new THREE.BoxGeometry(
-          bin.dimensions.l,
-          bin.dimensions.h,
-          bin.dimensions.w,
+          box.dimensions.l,
+          box.dimensions.h,
+          box.dimensions.w,
         );
         const mats = createFlatFaceMaterials(color, 1);
         const mesh = new THREE.Mesh(geo, mats);
         mesh.position.set(
-          bin.position.x + bin.dimensions.l / 2,
-          bin.position.y + bin.dimensions.h / 2,
-          bin.position.z + bin.dimensions.w / 2,
+          box.position.x + box.dimensions.l / 2,
+          box.position.y + box.dimensions.h / 2,
+          box.position.z + box.dimensions.w / 2,
         );
-        mesh.userData.binId = bin.id;
+        mesh.userData.boxId = box.id;
 
         const edgeGeo = new THREE.EdgesGeometry(geo);
         const edgeLine = new THREE.LineSegments(
@@ -609,8 +613,8 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         );
         mesh.add(edgeLine);
 
-        binsGroup.add(mesh);
-        binMeshById.set(bin.id, mesh);
+        boxesGroup.add(mesh);
+        boxMeshById.set(box.id, mesh);
       }
 
       requestRender();
@@ -743,10 +747,10 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     function computeHoverPlacement(
       clientX: number,
       clientY: number,
-    ): { ghost: DragGhostState | null; hitBinId: string | null } {
+    ): { ghost: DragGhostState | null; hitBoxId: string | null } {
       const rect = renderer.domElement.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) {
-        return { ghost: null, hitBinId: null };
+        return { ghost: null, hitBoxId: null };
       }
 
       pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -755,22 +759,22 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
       const {
         crate: c,
-        bins: currentBins,
+        boxes: currentBoxes,
         activeType: bt,
         activeQueuedCount: qCount,
         placeholderRotatedY: rotY,
         snapStep: step,
       } = stateRef.current;
 
-      const meshes = Array.from(binMeshById.values());
+      const meshes = Array.from(boxMeshById.values());
       const hits = raycaster.intersectObjects(meshes, false);
-      const hitBinId =
+      const hitBoxId =
         hits.length > 0
-          ? ((hits[0].object.userData.binId as string) ?? null)
+          ? ((hits[0].object.userData.boxId as string) ?? null)
           : null;
 
       if (!bt || qCount <= 0) {
-        return { ghost: null, hitBinId };
+        return { ghost: null, hitBoxId };
       }
 
       const dims = getOrientedDims(bt, rotY);
@@ -781,11 +785,11 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         const hit = hits[0];
         const normal = hit.face?.normal;
         if (normal && Math.abs(normal.y) < 0.5) {
-          // Pointing at a side wall of a bin -> offset outward so placeholder aligns flush beside it
+          // Pointing at a side wall of a box -> offset outward so placeholder aligns flush beside it
           hitX = hit.point.x + normal.x * (dims.l / 2);
           hitZ = hit.point.z + normal.z * (dims.w / 2);
         } else {
-          // Pointing at the top face of a bin -> stack directly above
+          // Pointing at the top face of a box -> stack directly above
           hitX = hit.point.x;
           hitZ = hit.point.z;
         }
@@ -804,7 +808,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       }
 
       if (hitX === null || hitZ === null) {
-        return { ghost: null, hitBinId };
+        return { ghost: null, hitBoxId };
       }
 
       // Only show placeholder when pointer is reasonably over/near the crate
@@ -816,7 +820,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         hitZ < -marginZ ||
         hitZ > c.width + marginZ
       ) {
-        return { ghost: null, hitBinId };
+        return { ghost: null, hitBoxId };
       }
 
       const res = computeGravityPlacement(
@@ -824,15 +828,15 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         hitZ - dims.w / 2,
         dims,
         c,
-        currentBins,
+        currentBoxes,
         undefined,
         step,
       );
 
       return {
-        hitBinId,
+        hitBoxId,
         ghost: {
-          binId: "placeholder",
+          boxId: "placeholder",
           typeId: bt.id,
           color: bt.color,
           position: res.position,
@@ -847,13 +851,13 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         updateGhost(null);
         return;
       }
-      const { ghost, hitBinId } = computeHoverPlacement(
+      const { ghost, hitBoxId } = computeHoverPlacement(
         lastPointer.clientX,
         lastPointer.clientY,
       );
-      if (hitBinId !== hoveredBinId) {
-        hoveredBinId = hitBinId;
-        rebuildBins();
+      if (hitBoxId !== hoveredBoxId) {
+        hoveredBoxId = hitBoxId;
+        rebuildBoxes();
       }
       updateGhost(ghost);
     }
@@ -950,10 +954,10 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         return;
       }
 
-      const { ghost, hitBinId } = computeHoverPlacement(e.clientX, e.clientY);
-      if (hitBinId !== hoveredBinId) {
-        hoveredBinId = hitBinId;
-        rebuildBins();
+      const { ghost, hitBoxId } = computeHoverPlacement(e.clientX, e.clientY);
+      if (hitBoxId !== hoveredBoxId) {
+        hoveredBoxId = hitBoxId;
+        rebuildBoxes();
       }
       renderer.domElement.style.cursor = ghost ? "crosshair" : "default";
       updateGhost(ghost);
@@ -979,17 +983,17 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
       // Short click (< 5px): 3 mouse actions
       if (e.button === 0) {
-        // Left-click: place real bin
+        // Left-click: place real box
         const { activeType: bt, activeQueuedCount: qCount } = stateRef.current;
         if (!bt || qCount <= 0) {
           stateRef.current.onStatusMessage(
-            "No queued bins left for selected box type",
+            "No queued boxs left for selected box type",
           );
           return;
         }
         const { ghost } = computeHoverPlacement(e.clientX, e.clientY);
         if (!ghost) {
-          stateRef.current.onStatusMessage("Point inside crate to place bin");
+          stateRef.current.onStatusMessage("Point inside crate to place box");
           return;
         }
         if (!ghost.isValid) {
@@ -1003,10 +1007,10 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         // Right-click: rotate placeholder 90° Y-axis
         stateRef.current.onRotatePlaceholder();
       } else if (e.button === 1) {
-        // Middle-click: unpack bin cursor points at
-        const { hitBinId } = computeHoverPlacement(e.clientX, e.clientY);
-        if (hitBinId) {
-          stateRef.current.onUnpackBin(hitBinId);
+        // Middle-click: unpack box cursor points at
+        const { hitBoxId } = computeHoverPlacement(e.clientX, e.clientY);
+        if (hitBoxId) {
+          stateRef.current.onUnpackBox(hitBoxId);
         }
       }
     };
@@ -1015,9 +1019,9 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       lastPointer = null;
       pointerDownInfo = null;
       isCameraDragging = false;
-      if (hoveredBinId !== null) {
-        hoveredBinId = null;
-        rebuildBins();
+      if (hoveredBoxId !== null) {
+        hoveredBoxId = null;
+        rebuildBoxes();
       }
       updateGhost(null);
     };
@@ -1041,7 +1045,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     sceneApiRef.current = {
       rebuildCrate,
-      rebuildBins,
+      rebuildBoxes,
       updateTheme,
       switchProjection,
       applyCameraPreset,
@@ -1050,11 +1054,11 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     };
 
     scene.background = new THREE.Color(
-      stateRef.current.theme === "dark" ? 0x0a0a0a : 0xf4f4f4,
+      stateRef.current.theme === "dark" ? 0x0a0a0a : 0xffffff,
     );
     setInitialCamera();
     rebuildCrate();
-    rebuildBins();
+    rebuildBoxes();
     if (!isSoftwareGl) {
       renderer.compile(scene, activeCamera);
     }
@@ -1097,11 +1101,11 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     sceneApiRef.current?.refreshHoverPlaceholder();
   }, [crate.length, crate.width, crate.height]);
 
-  // Sync bins / types changes
+  // Sync boxs / types changes
   useEffect(() => {
-    sceneApiRef.current?.rebuildBins();
+    sceneApiRef.current?.rebuildBoxes();
     sceneApiRef.current?.refreshHoverPlaceholder();
-  }, [bins, binTypes]);
+  }, [boxes, boxTypes]);
 
   // Sync placeholder state changes immediately under stationary cursor
   useEffect(() => {
@@ -1125,11 +1129,11 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   }, [cameraPresetTrigger]);
 
   return (
-    <div className="relative w-full h-full overflow-hidden bg-[#F4F4F4] dark:bg-[#0A0A0A]">
+    <div className="relative w-full h-full overflow-hidden">
       <div ref={mountRef} className="w-full h-full" />
 
       {contextLost && (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#F4F4F4] dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-[#F5F5F5] border">
+        <div className="absolute inset-0 flex items-center justify-center border">
           <div className="p-6 border border-[#0A0A0A] dark:border-[#F5F5F5] bg-[#FFFFFF] dark:bg-[#121212] text-sm">
             3D WebGL context interrupted. Restoring viewport...
           </div>

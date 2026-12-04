@@ -1,15 +1,15 @@
 {
-    "files.exclude": {
-        "**/.git": true,
-        "**/.svn": true,
-        "**/.hg": true,
-        "**/.jj": true,
-        "**/__pycache__": true,
-        "**/.ipynb_checkpoints": true,
-        "*.lock": true,
-        ".vscode": true,
-        ".gitignore": true,
-        "node_modules": true,
-        "dist": true,
-    }
+  "files.exclude": {
+    "**/.git": true,
+    "**/.svn": true,
+    "**/.hg": true,
+    "**/.jj": true,
+    "**/__pycache__": true,
+    "**/.ipynb_checkpoints": true,
+    "*.lock": true,
+    ".vscode": true,
+    ".gitignore": true,
+    "node_modules": true,
+    "dist": true
+  }
 }
