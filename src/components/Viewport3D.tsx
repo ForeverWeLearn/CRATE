@@ -4,8 +4,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type {
   BinInstance,
-  BinType,
   BoxDims,
+  BoxType,
   CameraPreset,
   CameraProjection,
   CrateSpec,
@@ -17,9 +17,9 @@ import { computeGravityPlacement, getOrientedDims } from "../utils/packingMath";
 
 interface Viewport3DProps {
   crate: CrateSpec;
-  binTypes: BinType[];
+  binTypes: BoxType[];
   bins: BinInstance[];
-  activeType: BinType | null;
+  activeType: BoxType | null;
   activeQueuedCount: number;
   placeholderRotatedY: boolean;
   snapStep: number;
@@ -75,6 +75,7 @@ function disposeObject3D(root: THREE.Object3D) {
     ) {
       obj.geometry?.dispose();
       if (Array.isArray(obj.material)) {
+        // biome-ignore lint/suspicious/useIterableCallbackReturn: idk
         obj.material.forEach((m) => m.dispose());
       } else {
         obj.material?.dispose();
@@ -1128,7 +1129,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       <div ref={mountRef} className="w-full h-full" />
 
       {contextLost && (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#F4F4F4] dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-[#F5F5F5] border dark:border-[#2E2E2E]">
+        <div className="absolute inset-0 flex items-center justify-center bg-[#F4F4F4] dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-[#F5F5F5] border">
           <div className="p-6 border border-[#0A0A0A] dark:border-[#F5F5F5] bg-[#FFFFFF] dark:bg-[#121212] text-sm">
             3D WebGL context interrupted. Restoring viewport...
           </div>

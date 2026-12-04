@@ -1,18 +1,31 @@
 @import "tailwindcss";
+@custom-variant light (&:is(.light *));
 @custom-variant dark (&:is(.dark *));
 
-:root {
+:root,
+.light {
+  --background: #ffffff;
+  --foreground: #111111;
+  --muted: #525252;
   --border: #d4d4d4;
+  --input: #ffffff;
 }
 
 .dark {
+  --background: #151515;
+  --foreground: #fafafa;
+  --muted: #a3a3a3;
   --border: #2e2e2e;
+  --input: #111111;
 }
 
 @theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
   --color-border: var(--border);
-  --color-input: var(--border);
-  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-ring: var(--foreground);
 }
 
 @layer base {
@@ -27,11 +40,24 @@
       "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
       "Liberation Mono", "Courier New", monospace;
     font-variant-numeric: tabular-nums;
+    @apply bg-background text-foreground;
   }
 
   * {
     border-radius: 0px;
     @apply border-border outline-ring/50;
+  }
+
+  button {
+    @apply border min-w-8 min-h-8 flex items-center justify-center text-xs font-bold cursor-pointer hover:bg-foreground/5 disabled:opacity-35 disabled:cursor-not-allowed;
+  }
+
+  input {
+    @apply bg-input border px-2 py-1.5 text-sm font-bold focus:outline-2;
+  }
+
+  label {
+    @apply block text-xs font-bold text-muted mb-1;
   }
 
   input[type="number"]::-webkit-inner-spin-button,

@@ -1,8 +1,8 @@
 import {
   BIN_COLOR_PALETTE,
   type BinInstance,
-  type BinType,
   type BoxDims,
+  type BoxType,
   type CrateSpec,
   type GridPos,
   type PackingStats,
@@ -118,7 +118,7 @@ export function computeGravityPlacement(
   };
 }
 
-export function getOrientedDims(bt: BinType, rotatedY: boolean): BoxDims {
+export function getOrientedDims(bt: BoxType, rotatedY: boolean): BoxDims {
   return rotatedY
     ? { l: bt.width, h: bt.height, w: bt.length }
     : { l: bt.length, h: bt.height, w: bt.width };
@@ -284,7 +284,7 @@ export function computePackingStats(
   };
 }
 
-export function pickNextAutoColor(existingTypes: BinType[]): string {
+export function pickNextAutoColor(existingTypes: BoxType[]): string {
   const used = new Set(existingTypes.map((t) => t.color));
   const unused = BIN_COLOR_PALETTE.find((c) => !used.has(c));
   if (unused) return unused;

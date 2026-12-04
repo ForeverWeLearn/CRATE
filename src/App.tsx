@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ControlDock } from "./components/ControlDock";
+import { SideBar } from "./components/SideBar";
 import { TopBar } from "./components/TopBar";
 import { Viewport3D } from "./components/Viewport3D";
 import {
   type BinInstance,
-  type BinType,
   type BoxDims,
+  type BoxType,
   type CameraPreset,
   type CameraProjection,
   type CrateSpec,
@@ -68,14 +68,12 @@ export default function App() {
     seq: number;
   }>({ preset: "iso", seq: 0 });
   const [dockOpen, setDockOpen] = useState(true);
-  const [snapEnabled, setSnapEnabled] = useState(true);
+  const [snapStep, setSnapStep] = useState(50);
   const [activeTypeId, setActiveTypeId] = useState<string | null>(
     () => loadInitialWorkspace().binTypes[0]?.id ?? null,
   );
   const [placeholderRotatedY, setPlaceholderRotatedY] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
-
-  const snapStep = snapEnabled ? 10 : 1;
 
   const statusTimerRef = useRef<number | null>(null);
 
@@ -225,7 +223,7 @@ export default function App() {
     (name: string, length: number, width: number, height: number) => {
       const id = `type-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
       const color = pickNextAutoColor(workspace.binTypes);
-      const newType: BinType = { id, name, length, width, height, color };
+      const newType: BoxType = { id, name, length, width, height, color };
       const newBin: BinInstance = {
         id: `bin-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
         typeId: id,
@@ -416,11 +414,10 @@ export default function App() {
   }, [handleUndo, handleRedo]);
 
   return (
-    <div className="w-screen h-screen flex flex-col overflow-hidden bg-[#F4F4F4] dark:bg-[#0A0A0A] text-[#0A0A0A] dark:text-[#F5F5F5]">
+    <div className="w-screen h-screen flex flex-col overflow-hidden">
       <TopBar
-        snapEnabled={snapEnabled}
-        snapStep={10}
-        onToggleSnap={() => setSnapEnabled((s) => !s)}
+        snapStep={snapStep}
+        onChangeSnapStep={(s: number) => setSnapStep(s)}
         projection={projection}
         onChangeProjection={setProjection}
         onTriggerPreset={(preset) =>
@@ -458,7 +455,7 @@ export default function App() {
 
           {/* Status Feedback Banner */}
           {statusMessage && (
-            <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-20 px-4 py-2 border border-[#0A0A0A] dark:border-[#F5F5F5] bg-[#FFFFFF] dark:bg-[#121212] text-xs font-bold whitespace-nowrap">
+            <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-20 px-4 py-2 text-xs font-bold whitespace-nowrap border border-foreground bg-background">
               {statusMessage}
             </div>
           )}
@@ -466,10 +463,10 @@ export default function App() {
           {/* Canvas Bottom Toolbox — Box Type Switch */}
           {workspace.binTypes.length > 0 && (
             <fieldset
-              className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center border border-[#0A0A0A] dark:border-[#F5F5F5] bg-[#FFFFFF] dark:bg-[#121212] max-w-[92%]"
+              className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center max-w-[92%] border border-foreground bg-background"
               aria-label="Box type selector"
             >
-              {workspace.binTypes.map((bt, idx) => {
+              {workspace.binTypes.map((bt, _idx) => {
                 const queued = queuedCountByType.get(bt.id) ?? 0;
                 const isActive = bt.id === activeType?.id;
                 return (
@@ -480,26 +477,14 @@ export default function App() {
                       setActiveTypeId(bt.id);
                       setPlaceholderRotatedY(false);
                     }}
-                    className={`min-h-10 px-3.5 flex items-center gap-2 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                      idx > 0 ? "border-l dark:border-[#2E2E2E]" : ""
-                    } ${
-                      isActive
-                        ? "bg-[#0A0A0A] text-[#FFFFFF] dark:bg-[#F5F5F5] dark:text-[#0A0A0A]"
-                        : "bg-transparent text-[#0A0A0A] dark:text-[#F5F5F5] hover:bg-[#E5E5E5] dark:hover:bg-[#1E1E1E]"
-                    }`}
+                    className={`min-h-10 px-3 flex items-center gap-2 ${isActive && "bg-foreground text-background"}`}
                   >
                     <span
-                      className="w-3.5 h-3.5 shrink-0 border border-[#0A0A0A] dark:border-[#F5F5F5]"
+                      className={`w-4 h-4 shrink-0 border ${isActive ? "border-background" : "border-foreground"}`}
                       style={{ backgroundColor: bt.color }}
                     />
                     <span>{bt.name}</span>
-                    <span
-                      className={
-                        isActive
-                          ? "opacity-80"
-                          : "text-[#525252] dark:text-[#A3A3A3]"
-                      }
-                    >
+                    <span className={isActive ? "opacity-80" : "text-muted"}>
                       {queued}
                     </span>
                   </button>
@@ -509,12 +494,12 @@ export default function App() {
           )}
         </div>
 
-        {/* Collapsible Control Dock */}
+        {/* Collapsible SideBar */}
         {dockOpen && (
-          <ControlDock
+          <SideBar
             crate={workspace.crate}
             stats={stats}
-            binTypes={workspace.binTypes}
+            boxTypes={workspace.binTypes}
             bins={workspace.bins}
             activeTypeId={activeType?.id ?? null}
             onSelectActiveType={(id) => {

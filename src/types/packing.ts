@@ -16,7 +16,7 @@ export interface GridPos {
   z: number;
 }
 
-export interface BinType {
+export interface BoxType {
   id: string;
   name: string;
   length: number;
@@ -58,7 +58,7 @@ export interface DragGhostState {
 
 export interface WorkspaceSnapshot {
   crate: CrateSpec;
-  binTypes: BinType[];
+  binTypes: BoxType[];
   bins: BinInstance[];
 }
 
