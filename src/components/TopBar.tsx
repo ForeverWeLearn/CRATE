@@ -8,6 +8,7 @@ import {
   Undo2,
 } from "lucide-react";
 import type React from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   CameraPreset,
   CameraProjection,
@@ -52,6 +53,27 @@ export const TopBar: React.FC<TopBarProps> = ({
   dockOpen,
   onToggleDock,
 }) => {
+  const [showHelp, setShowHelp] = useState(false);
+  const helpRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showHelp) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (helpRef.current && !helpRef.current.contains(e.target as Node)) {
+        setShowHelp(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowHelp(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showHelp]);
+
   return (
     <header className="w-full shrink-0 border-b px-4 py-2 flex flex-wrap items-center justify-between gap-3 z-20">
       <div className="flex items-center gap-2.5 shrink-0">
@@ -153,6 +175,38 @@ export const TopBar: React.FC<TopBarProps> = ({
             <Moon className="w-4 h-4" aria-hidden="true" />
           )}
         </button>
+
+        <div ref={helpRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setShowHelp((prev) => !prev)}
+            aria-label="Help"
+            aria-expanded={showHelp}
+            title="Controls & Help"
+            className="min-h-10 min-w-10 border flex items-center justify-center font-bold transition-colors cursor-pointer hover:bg-[#E5E5E5] dark:hover:bg-[#1E1E1E]"
+          >
+            ?
+          </button>
+          {showHelp && (
+            <div
+              role="dialog"
+              aria-label="Controls help"
+              className="absolute right-0 top-full mt-2 w-64 border bg-background p-4 z-30"
+            >
+              <ul className="space-y-2 leading-relaxed">
+                <li>
+                  <strong>Chuột Trái</strong> đặt hộp
+                </li>
+                <li>
+                  <strong>Chuột Phải</strong> xoay hộp
+                </li>
+                <li>
+                  <strong>Chuột Giữa</strong> xoá hộp
+                </li>
+              </ul>
+            </div>
+          )}
+        </div>
 
         <button
           type="button"
