@@ -187,7 +187,7 @@ export function PackingCanvas() {
       )}
 
       {selectedBox && selectedType && !activeDrag && (
-        <div className="ui-panel fixed bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 p-2">
+        <div className="ui-panel fixed bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-sm p-sm">
           <Button
             icon={<Rotate3d size={16} />}
             tooltip="ROTATE 90° (R / RIGHT CLICK)"

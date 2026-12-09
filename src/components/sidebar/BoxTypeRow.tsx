@@ -1,6 +1,8 @@
+import { X } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import type { BoxType } from "../../types/packing";
+import { Button } from "../ui/Button";
 import { NumberSlider } from "../ui/NumberSlider";
 import { Tooltip } from "../ui/Tooltip";
 import { BoxIsoPreview } from "./BoxIsoPreview";
@@ -77,7 +79,7 @@ export function BoxTypeRow({
       </Tooltip>
 
       <div className="min-w-0 flex-1 flex flex-col justify-center">
-        <div className="h-unit-s flex items-center">
+        <div className="h-unit-sm flex items-center">
           <Tooltip content={editingName ? "" : "EDIT"} side="top">
             <div
               role="document"
@@ -132,7 +134,7 @@ export function BoxTypeRow({
         </span>
       </div>
 
-      <div className="shrink-0 flex items-center gap-1.5" data-no-drag="true">
+      <div className="shrink-0 flex items-center gap-xs" data-no-drag="true">
         <Tooltip content="PLACED IN CRATE" side="top">
           <span className="font-medium text-muted whitespace-nowrap">
             {placedCount} /
@@ -144,9 +146,15 @@ export function BoxTypeRow({
           min={1}
           max={maxQty}
           step={1}
-          tooltip={`TOTAL QUANTITY (1-${maxQty})`}
+          tooltip={`QUANTITY [1-${maxQty}]`}
           tooltipSide="top"
           onChange={(val) => onSetQty(boxType.id, val)}
+          className="w-[6em]"
+        />
+
+        <Button
+          icon={<X size={16} />}
+          onClick={() => onSetQty(boxType.id, 0)}
         />
       </div>
     </div>

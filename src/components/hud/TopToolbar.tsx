@@ -1,13 +1,15 @@
 import {
+  Box,
   Magnet,
   Moon,
+  Palette,
   PanelRightClose,
   PanelRightOpen,
   Redo2,
   Sun,
   Undo2,
 } from "lucide-react";
-import { OUTLINE_LIMITS, SNAP_GRID_OPTIONS } from "../../constants/defaults";
+import { OUTLINE_LIMITS } from "../../constants/defaults";
 import { usePackingStore } from "../../store/usePackingStore";
 import type { ProjectionMode, ViewPreset } from "../../types/packing";
 import { Button } from "../ui/Button";
@@ -21,7 +23,7 @@ const PROJECTIONS: Array<{ id: ProjectionMode; label: string }> = [
 ];
 
 const VIEW_PRESETS: Array<{ id: ViewPreset; label: string }> = [
-  { id: "iso", label: "ISO" },
+  { id: "iso", label: "I" },
   { id: "x", label: "X" },
   { id: "y", label: "Y" },
   { id: "z", label: "Z" },
@@ -35,21 +37,21 @@ export function TopToolbar() {
 
   const undo = usePackingStore((s) => s.undo);
   const redo = usePackingStore((s) => s.redo);
-  const setSnapGrid = usePackingStore((s) => s.setSnapGrid);
+  const _setSnapGrid = usePackingStore((s) => s.setSnapGrid);
   const toggleSnapSurface = usePackingStore((s) => s.toggleSnapSurface);
   const setProjection = usePackingStore((s) => s.setProjection);
   const triggerViewPreset = usePackingStore((s) => s.triggerViewPreset);
-  const toggleShowPlane = usePackingStore((s) => s.toggleShowPlane);
+  const _toggleShowPlane = usePackingStore((s) => s.toggleShowPlane);
   const toggleShowCrate = usePackingStore((s) => s.toggleShowCrate);
-  const toggleMonochrome = usePackingStore((s) => s.toggleMonochrome);
+  const _toggleMonochrome = usePackingStore((s) => s.toggleMonochrome);
   const toggleWhiteBoxes = usePackingStore((s) => s.toggleWhiteBoxes);
   const setOutlineThickness = usePackingStore((s) => s.setOutlineThickness);
   const toggleTheme = usePackingStore((s) => s.toggleTheme);
   const toggleSidebar = usePackingStore((s) => s.toggleSidebar);
 
   return (
-    <header className="ui-panel fixed top-3 left-3 right-3 z-30 flex items-center gap-unit p-2">
-      <div className="flex-1 min-w-fit flex items-center justify-start gap-2">
+    <header className="ui-panel fixed top-3 left-3 right-3 z-30 flex items-center gap-sm p-sm">
+      <div className="flex-1 min-w-fit flex items-center justify-start gap-sm">
         <Button
           icon={<Undo2 size={16} />}
           disabled={!canUndo}
@@ -65,23 +67,6 @@ export function TopToolbar() {
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 min-w-0">
-        <Tooltip content="SNAP TO GRID (MM)">
-          <fieldset className="ui-seg-group shrink-0" aria-label="SNAP TO GRID">
-            {SNAP_GRID_OPTIONS.map((step) => (
-              <button
-                key={step}
-                type="button"
-                onClick={() => setSnapGrid(step)}
-                className={`ui-seg-item ${
-                  preferences.snapGrid === step ? "ui-seg-item-active" : ""
-                }`}
-              >
-                {step}
-              </button>
-            ))}
-          </fieldset>
-        </Tooltip>
-
         <Button
           icon={<Magnet size={16} />}
           active={preferences.snapSurface}
@@ -132,52 +117,20 @@ export function TopToolbar() {
 
         <div className="ui-divider-v" />
 
-        <Tooltip content="FILTER MODE">
-          <fieldset className="ui-seg-group shrink-0" aria-label="SNAP TO GRID">
-            <button
-              type="button"
-              onClick={toggleShowPlane}
-              className={`ui-seg-item ${
-                preferences.showPlane ? "ui-seg-item-active" : ""
-              }`}
-            >
-              PLANE
-            </button>
-            <button
-              type="button"
-              onClick={toggleShowCrate}
-              className={`ui-seg-item ${
-                preferences.showCrate ? "ui-seg-item-active" : ""
-              }`}
-            >
-              CRATE
-            </button>
-          </fieldset>
+        <Tooltip content="CRATE">
+          <Button
+            icon={<Box size={16} />}
+            onClick={toggleShowCrate}
+            active={preferences.showCrate}
+          />
         </Tooltip>
 
-        <div className="ui-divider-v" />
-
-        <Tooltip content="FILTER MODE">
-          <fieldset className="ui-seg-group shrink-0" aria-label="SNAP TO GRID">
-            <button
-              type="button"
-              onClick={toggleMonochrome}
-              className={`ui-seg-item ${
-                preferences.monochrome ? "ui-seg-item-active" : ""
-              }`}
-            >
-              MONO
-            </button>
-            <button
-              type="button"
-              onClick={toggleWhiteBoxes}
-              className={`ui-seg-item ${
-                preferences.whiteBoxes ? "ui-seg-item-active" : ""
-              }`}
-            >
-              WHITE
-            </button>
-          </fieldset>
+        <Tooltip content="COLOR">
+          <Button
+            icon={<Palette size={16} />}
+            onClick={toggleWhiteBoxes}
+            active={!preferences.whiteBoxes}
+          />
         </Tooltip>
 
         <div className="ui-divider-v" />
@@ -188,13 +141,13 @@ export function TopToolbar() {
           max={OUTLINE_LIMITS.max}
           step={OUTLINE_LIMITS.step}
           prefix="EDGE"
-          tooltip="BOX OUTLINE THICKNESS (0-4)"
+          tooltip="BOX OUTLINE THICKNESS [0-3]"
           className="w-slider shrink-0"
           onChange={setOutlineThickness}
         />
       </div>
 
-      <div className="flex-1 min-w-fit flex items-center justify-end gap-2">
+      <div className="flex-1 min-w-fit flex items-center justify-end gap-sm">
         <Button
           icon={
             preferences.theme === "dark" ? (

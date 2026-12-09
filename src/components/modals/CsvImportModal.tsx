@@ -34,7 +34,7 @@ export function CsvImportModal({ open, onClose }: CsvImportModalProps) {
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <label htmlFor="csv-rows" className="ui-label">
-            BOX_TYPE, QUANTITY, L, W, H
+            BOX, QUANTITY, L, W, H
           </label>
           <textarea
             id="csv-rows"
@@ -51,14 +51,14 @@ export function CsvImportModal({ open, onClose }: CsvImportModalProps) {
         </div>
 
         {errors.length > 0 && (
-          <div className="p-2 border border-danger text-danger flex flex-col gap-0.5 max-h-24 overflow-y-auto">
+          <div className="p-sm border border-danger text-danger flex flex-col gap-0.5 max-h-24 overflow-y-auto">
             {errors.map((err) => (
               <span key={err}>{err}</span>
             ))}
           </div>
         )}
 
-        <div className="flex justify-end gap-2 pt-2 border-t border-border">
+        <div className="flex justify-end gap-sm pt-sm border-t border-border">
           <Button label="CANCEL" onClick={onClose} />
           <Button type="submit" label="SUBMIT" active />
         </div>

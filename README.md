@@ -1,3 +1,3 @@
-![CRATE](assets/imgs/crate.png)
+![CRATE](assets/imgs/crate.webp)
 
-<p align="center">Basically vibe coded crate packing workspace</p>
+<p align="center">Basically vibe coded</p>

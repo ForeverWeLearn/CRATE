@@ -20,8 +20,8 @@ export const BOX_LIMITS = {
 
 export const OUTLINE_LIMITS = {
   min: 0,
-  max: 4,
-  step: 1,
+  max: 3,
+  step: 0.5,
 } as const;
 
 export const SNAP_GRID_OPTIONS: SnapGridValue[] = [1, 20, 50, 200];
@@ -123,14 +123,14 @@ export const SAMPLE_PLACED_BOXES: PlacedBox[] = [
 ];
 
 export const DEFAULT_PREFERENCES: WorkspacePreferences = {
-  snapGrid: 50,
+  snapGrid: 1,
   snapSurface: true,
-  projection: "ortho",
+  projection: "persp",
   viewPreset: "iso",
   showPlane: false,
   showCrate: true,
   monochrome: false,
   whiteBoxes: false,
-  outlineThickness: 2,
+  outlineThickness: 1.5,
   theme: "light",
 };

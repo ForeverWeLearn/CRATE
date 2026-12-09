@@ -36,7 +36,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
         aria-modal="true"
         aria-label={title}
       >
-        <div className="flex items-center justify-between pb-3 mb-3 border-b border-border">
+        <div className="flex items-center justify-between pb-sm mb-sm border-b border-border">
           <h2 className="font-semibold tracking-wider text-fg">{title}</h2>
           <Button icon={<X size={16} />} tooltip="CLOSE" onClick={onClose} />
         </div>

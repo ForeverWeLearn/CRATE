@@ -23,8 +23,10 @@
   --text-base: 12px;
 
   --spacing: 0.5rem;
-  --spacing-unit-s: 2rem;
-  --spacing-unit: 4rem;
+  --spacing-xs: 0.8rem;
+  --spacing-sm: 1.2rem;
+  --spacing-unit-sm: 2rem;
+  --spacing-unit: 3.5rem;
   --spacing-slider: 10rem;
 }
 
@@ -297,7 +299,7 @@
     background-color: var(--color-surface);
     border: 1px solid var(--color-border-strong);
     color: var(--color-fg);
-    padding: 16px;
+    padding: var(--spacing-sm);
   }
 
   .ui-box-card {
@@ -334,8 +336,9 @@
     position: absolute;
     inset: 0;
     display: flex;
+    padding-inline: var(--spacing-sm);
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     font-weight: 600;
     letter-spacing: 0.04em;
     white-space: nowrap;

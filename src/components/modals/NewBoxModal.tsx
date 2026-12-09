@@ -17,7 +17,7 @@ export function NewBoxModal({ open, onClose }: NewBoxModalProps) {
   const [l, setL] = useState(400);
   const [w, setW] = useState(300);
   const [h, setH] = useState(200);
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState(10);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,9 +34,9 @@ export function NewBoxModal({ open, onClose }: NewBoxModalProps) {
   };
 
   return (
-    <Modal open={open} title="NEW BOX TYPE" onClose={onClose}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <div className="flex items-end gap-2">
+    <Modal open={open} title="NEW BOX" onClose={onClose}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-sm">
+        <div className="grid grid-cols-2 gap-sm">
           <input
             id="new-box-name"
             type="text"
@@ -46,18 +46,18 @@ export function NewBoxModal({ open, onClose }: NewBoxModalProps) {
             autoFocus
             className="ui-input"
           />
-          <div className="inline-flex items-center">
-            <NumberSlider
-              prefix="QTY"
-              min={1}
-              max={100}
-              value={quantity}
-              onChange={() => setQuantity((q) => Math.max(1, q - 1))}
-            />
-          </div>
+          <NumberSlider
+            prefix="QTY"
+            min={1}
+            max={50}
+            value={quantity}
+            tooltip="QUANTITY"
+            onChange={(q) => setQuantity(q)}
+            className="w-full"
+          />
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-sm">
           <NumberSlider
             prefix="L"
             suffix="MM"
@@ -65,7 +65,8 @@ export function NewBoxModal({ open, onClose }: NewBoxModalProps) {
             min={BOX_LIMITS.min}
             max={BOX_LIMITS.max}
             step={BOX_LIMITS.step}
-            tooltip="LENGTH (10-1500 MM)"
+            tooltip="LENGTH"
+            tooltipSide="top"
             className="w-full cursor-w-resize"
             onChange={setL}
           />
@@ -76,7 +77,8 @@ export function NewBoxModal({ open, onClose }: NewBoxModalProps) {
             min={BOX_LIMITS.min}
             max={BOX_LIMITS.max}
             step={BOX_LIMITS.step}
-            tooltip="WIDTH (10-1500 MM)"
+            tooltip="WIDTH"
+            tooltipSide="top"
             className="w-full cursor-w-resize"
             onChange={setW}
           />
@@ -87,13 +89,14 @@ export function NewBoxModal({ open, onClose }: NewBoxModalProps) {
             min={BOX_LIMITS.min}
             max={BOX_LIMITS.max}
             step={BOX_LIMITS.step}
-            tooltip="HEIGHT (10-1500 MM)"
+            tooltip="HEIGHT"
+            tooltipSide="top"
             className="w-full cursor-w-resize"
             onChange={setH}
           />
         </div>
 
-        <div className="flex justify-end gap-2 pt-2 border-t border-border">
+        <div className="flex justify-end gap-sm pt-sm border-t border-border">
           <Button label="CANCEL" onClick={onClose} />
           <Button type="submit" label="ADD BOX" active />
         </div>

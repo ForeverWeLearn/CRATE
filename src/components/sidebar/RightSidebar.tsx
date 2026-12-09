@@ -3,7 +3,6 @@ import { CRATE_LIMITS } from "../../constants/defaults";
 import { usePackingStore } from "../../store/usePackingStore";
 import { Button } from "../ui/Button";
 import { NumberSlider } from "../ui/NumberSlider";
-import { Tooltip } from "../ui/Tooltip";
 import { BoxTypeRow } from "./BoxTypeRow";
 
 interface RightSidebarProps {
@@ -51,41 +50,43 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
 
   const fillPct =
     crateVol > 0 ? Math.min(100, Math.round((packedVol / crateVol) * 100)) : 0;
-  const efficiencyText = `${totalPlaced}/${totalRequired} - ${fillPct}%`;
 
   return (
     <aside
       aria-hidden={!open}
-      className={`ui-panel fixed top-1/2 -translate-y-1/2 right-3 z-20 w-xl h-fit min-h-[40svh] max-h-[80svh] flex flex-col ${
+      className={`ui-panel fixed top-1/2 -translate-y-1/2 right-3 z-20 w-lg h-fit min-h-[40svh] max-h-[80svh] flex flex-col ${
         open
           ? "translate-x-0 pointer-events-auto"
           : "translate-x-999 pointer-events-none"
       }`}
     >
-      <div className="p-2 flex flex-col gap-2 shrink-0">
-        <Tooltip
-          content={`PACKED ${totalPlaced}/${totalRequired} · VOLUME ${fillPct}%`}
-          side="left"
+      <div className="p-sm flex flex-col gap-xs shrink-0">
+        <div
+          className="ui-efficiency-bar"
+          role="progressbar"
+          aria-valuenow={fillPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="VOLUME EFFICIENCY"
         >
-          <div
-            className="ui-efficiency-bar"
-            role="progressbar"
-            aria-valuenow={fillPct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="VOLUME EFFICIENCY"
-          >
-            <div className="ui-efficiency-layer text-fg">{efficiencyText}</div>
-            <div
-              className="ui-efficiency-layer bg-accent text-accent-fg transition-[clip-path] duration-150 ease-out"
-              style={{ clipPath: `inset(0 ${100 - fillPct}% 0 0)` }}
-            >
-              {efficiencyText}
-            </div>
+          <div className="ui-efficiency-layer text-fg p-xs">
+            <span>
+              {totalPlaced}/{totalRequired}
+            </span>
+            <span>{fillPct}%</span>
           </div>
-        </Tooltip>
+          <div
+            className="ui-efficiency-layer bg-accent text-accent-fg transition-[clip-path] duration-150 ease-out p-xs"
+            style={{ clipPath: `inset(0 ${100 - fillPct}% 0 0)` }}
+          >
+            <span>
+              {totalPlaced}/{totalRequired}
+            </span>
+            <span>{fillPct}%</span>
+          </div>
+        </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-xs">
           <NumberSlider
             value={crate.l}
             min={CRATE_LIMITS.min}
@@ -93,7 +94,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
             step={CRATE_LIMITS.step}
             prefix="L"
             tooltip="CRATE LENGTH"
-            tooltipSide="left"
+            tooltipSide="bottom"
             className="w-full cursor-w-resize"
             onChange={(val) => updateCrateDim("l", val)}
           />
@@ -124,7 +125,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
 
       <div className="ui-divider-h" />
 
-      <div className="p-2 grid grid-cols-2 gap-2 shrink-0">
+      <div className="p-sm grid grid-cols-2 gap-xs shrink-0">
         <Button
           label="NEW BOX"
           tooltip="CREATE NEW BOX TYPE"
@@ -143,9 +144,9 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
 
       <div className="ui-divider-h" />
 
-      <div className="p-2 flex-1 min-h-0 overflow-y-auto flex flex-col gap-2">
+      <div className="p-sm flex-1 min-h-0 overflow-y-auto flex flex-col gap-xs">
         {boxTypes.length === 0 ? (
-          <div className="py-8 text-center text-muted">NO BOX TYPES</div>
+          <div className="text-muted m-auto">NO BOX</div>
         ) : (
           boxTypes.map((bt) => (
             <BoxTypeRow

@@ -162,7 +162,7 @@ export function NumberSlider({
         </span>
       )}
 
-      <div className="relative z-10 flex flex-col w-unit-s shrink-0 border-l border-border/50 select-none">
+      <div className="relative z-10 flex flex-col w-unit-sm shrink-0 border-l border-border/50 select-none">
         <button
           type="button"
           tabIndex={-1}

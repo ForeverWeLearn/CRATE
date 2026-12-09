@@ -39,7 +39,7 @@ export class CrateVisuals {
 
     this.cageMat = createEdgeLineMaterial(
       theme.crateEdge,
-      1.5,
+      2.5,
       width,
       height,
       0.85,
