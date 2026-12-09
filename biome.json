@@ -18,6 +18,12 @@
       "preset": "recommended",
       "correctness": {
         "useExhaustiveDependencies": "off"
+      },
+      "suspicious": {
+        "useIterableCallbackReturn": "off"
+      },
+      "a11y": {
+        "noAutofocus": "off"
       }
     }
   },
