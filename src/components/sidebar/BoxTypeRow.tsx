@@ -30,7 +30,7 @@ export function BoxTypeRow({
 
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState(boxType.name);
-  const nameInputRef = useRef<HTMLInputElement>(null);
+  const nameEditableRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setDraftName(boxType.name);
@@ -78,40 +78,53 @@ export function BoxTypeRow({
 
       <div className="min-w-0 flex-1 flex flex-col justify-center">
         <div className="h-unit-s flex items-center">
-          {editingName ? (
-            <input
-              ref={nameInputRef}
-              type="text"
-              value={draftName}
-              onChange={(e) => setDraftName(e.target.value)}
+          <Tooltip content={editingName ? "" : "EDIT"} side="top">
+            <div
+              role="document"
+              ref={nameEditableRef}
+              data-no-drag="true"
+              contentEditable={editingName}
+              suppressContentEditableWarning
+              onClick={() => {
+                if (editingName) return;
+                setDraftName(boxType.name);
+                setEditingName(true);
+                window.requestAnimationFrame(() => {
+                  const el = nameEditableRef.current;
+                  if (!el) return;
+                  el.textContent = boxType.name;
+                  el.focus();
+                  const range = document.createRange();
+                  range.selectNodeContents(el);
+                  const sel = window.getSelection();
+                  sel?.removeAllRanges();
+                  sel?.addRange(range);
+                });
+              }}
+              onInput={(e) => {
+                setDraftName(e.currentTarget.textContent ?? "");
+              }}
               onBlur={commitName}
               onKeyDown={(e) => {
-                if (e.key === "Enter") commitName();
-                if (e.key === "Escape") {
+                if (!editingName) return;
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  commitName();
+                } else if (e.key === "Escape") {
+                  e.preventDefault();
+                  if (nameEditableRef.current) {
+                    nameEditableRef.current.textContent = boxType.name;
+                  }
                   setDraftName(boxType.name);
                   setEditingName(false);
+                  nameEditableRef.current?.blur();
                 }
               }}
-              className="h-unit-s w-full px-1 font-semibold bg-surface-alt text-fg border border-border-strong outline-none leading-none"
-            />
-          ) : (
-            <Tooltip content="CLICK TO RENAME" side="top">
-              <button
-                type="button"
-                data-no-drag="true"
-                onClick={() => {
-                  setEditingName(true);
-                  window.requestAnimationFrame(() => {
-                    nameInputRef.current?.focus();
-                    nameInputRef.current?.select();
-                  });
-                }}
-                className="h-6 flex items-center text-left font-semibold text-fg truncate hover:underline cursor-pointer"
-              >
-                {boxType.name}
-              </button>
-            </Tooltip>
-          )}
+              className="text-left align-bottom font-semibold text-fg truncate cursor-text outline-none hover:bg-surface-alt"
+            >
+              {editingName ? undefined : boxType.name}
+            </div>
+          </Tooltip>
         </div>
 
         <span className="text-muted truncate">

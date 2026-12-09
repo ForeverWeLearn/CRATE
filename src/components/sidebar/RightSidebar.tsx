@@ -62,47 +62,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
           : "translate-x-999 pointer-events-none"
       }`}
     >
-      <div className="p-3 flex flex-col gap-2 shrink-0">
-        <div className="flex items-center justify-between gap-2">
-          <span className="ui-label">CRATE (MM)</span>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2">
-          <NumberSlider
-            value={crate.l}
-            min={CRATE_LIMITS.min}
-            max={CRATE_LIMITS.max}
-            step={CRATE_LIMITS.step}
-            prefix="L"
-            tooltip="CRATE LENGTH (300-3000 MM)"
-            tooltipSide="left"
-            className="w-full cursor-w-resize"
-            onChange={(val) => updateCrateDim("l", val)}
-          />
-          <NumberSlider
-            value={crate.w}
-            min={CRATE_LIMITS.min}
-            max={CRATE_LIMITS.max}
-            step={CRATE_LIMITS.step}
-            prefix="W"
-            tooltip="CRATE WIDTH (300-3000 MM)"
-            tooltipSide="bottom"
-            className="w-full cursor-w-resize"
-            onChange={(val) => updateCrateDim("w", val)}
-          />
-          <NumberSlider
-            value={crate.h}
-            min={CRATE_LIMITS.min}
-            max={CRATE_LIMITS.max}
-            step={CRATE_LIMITS.step}
-            prefix="H"
-            tooltip="CRATE HEIGHT (300-3000 MM)"
-            tooltipSide="bottom"
-            className="w-full cursor-w-resize"
-            onChange={(val) => updateCrateDim("h", val)}
-          />
-        </div>
-
+      <div className="p-2 flex flex-col gap-2 shrink-0">
         <Tooltip
           content={`PACKED ${totalPlaced}/${totalRequired} · VOLUME ${fillPct}%`}
           side="left"
@@ -124,11 +84,47 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
             </div>
           </div>
         </Tooltip>
+
+        <div className="grid grid-cols-3 gap-2">
+          <NumberSlider
+            value={crate.l}
+            min={CRATE_LIMITS.min}
+            max={CRATE_LIMITS.max}
+            step={CRATE_LIMITS.step}
+            prefix="L"
+            tooltip="CRATE LENGTH"
+            tooltipSide="left"
+            className="w-full cursor-w-resize"
+            onChange={(val) => updateCrateDim("l", val)}
+          />
+          <NumberSlider
+            value={crate.w}
+            min={CRATE_LIMITS.min}
+            max={CRATE_LIMITS.max}
+            step={CRATE_LIMITS.step}
+            prefix="W"
+            tooltip="CRATE WIDTH"
+            tooltipSide="bottom"
+            className="w-full cursor-w-resize"
+            onChange={(val) => updateCrateDim("w", val)}
+          />
+          <NumberSlider
+            value={crate.h}
+            min={CRATE_LIMITS.min}
+            max={CRATE_LIMITS.max}
+            step={CRATE_LIMITS.step}
+            prefix="H"
+            tooltip="CRATE HEIGHT"
+            tooltipSide="bottom"
+            className="w-full cursor-w-resize"
+            onChange={(val) => updateCrateDim("h", val)}
+          />
+        </div>
       </div>
 
       <div className="ui-divider-h" />
 
-      <div className="p-3 grid grid-cols-2 gap-2 shrink-0">
+      <div className="p-2 grid grid-cols-2 gap-2 shrink-0">
         <Button
           label="NEW BOX"
           tooltip="CREATE NEW BOX TYPE"
@@ -147,7 +143,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
 
       <div className="ui-divider-h" />
 
-      <div className="flex-1 min-h-0 overflow-y-auto p-3 flex flex-col gap-2">
+      <div className="p-2 flex-1 min-h-0 overflow-y-auto flex flex-col gap-2">
         {boxTypes.length === 0 ? (
           <div className="py-8 text-center text-muted">NO BOX TYPES</div>
         ) : (

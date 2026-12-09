@@ -34,7 +34,7 @@ export const LIGHT_SCENE_THEME: SceneThemeTokens = {
 
 export const DARK_SCENE_THEME: SceneThemeTokens = {
   background: 0x0c0c0e,
-  floorPlane: 0x111114,
+  floorPlane: 0x000000,
   gridMajor: 0x323238,
   gridMinor: 0x202026,
   crateEdge: 0xf4f4f5,
@@ -65,7 +65,7 @@ export function setupStudioEnvironment(
   scene: THREE.Scene,
 ): THREE.Texture {
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.01).texture;
   scene.environment = envTex;
   pmrem.dispose();
   return envTex;

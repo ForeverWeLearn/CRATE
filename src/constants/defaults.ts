@@ -127,7 +127,7 @@ export const DEFAULT_PREFERENCES: WorkspacePreferences = {
   snapSurface: true,
   projection: "ortho",
   viewPreset: "iso",
-  showPlane: true,
+  showPlane: false,
   showCrate: true,
   monochrome: false,
   whiteBoxes: false,

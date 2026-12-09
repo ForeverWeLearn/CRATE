@@ -61,6 +61,10 @@
     border-radius: 0px;
     box-sizing: border-box;
   }
+  *::selection {
+    color: var(--color-bg);
+    background-color: var(--color-fg);
+  }
 
   html,
   body,

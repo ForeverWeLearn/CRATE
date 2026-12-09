@@ -182,7 +182,7 @@ export function PackingCanvas() {
             top: activeDrag.clientY + 14,
           }}
         >
-          {boxTypesMap.get(activeDrag.typeId)?.name ?? "BOX"} · RMB ROTATE
+          {boxTypesMap.get(activeDrag.typeId)?.name ?? "BOX"}
         </div>
       )}
 
