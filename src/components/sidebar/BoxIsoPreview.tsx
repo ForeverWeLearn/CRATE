@@ -6,6 +6,7 @@ interface BoxIsoPreviewProps {
   h: number;
   maxDim: number;
   color: string;
+  size?: number;
 }
 
 function shadeHex(hex: string, factor: number): string {
@@ -23,14 +24,22 @@ function shadeHex(hex: string, factor: number): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
-export function BoxIsoPreview({ l, w, h, maxDim, color }: BoxIsoPreviewProps) {
+export function BoxIsoPreview({
+  l,
+  w,
+  h,
+  maxDim,
+  color,
+  size = 128,
+}: BoxIsoPreviewProps) {
   const polygons = useMemo(() => {
     const safeMax = Math.max(100, maxDim);
     const cos30 = 0.8660254;
     const sin30 = 0.5;
+    const half = size / 2;
 
-    // Max possible projected height is 2*maxDim*scale; fill 56x56 transparent viewport comfortably
-    const scale = 26 / safeMax;
+    // Max possible projected height is 2*maxDim*scale; fill viewport comfortably
+    const scale = ((26 / 56) * size) / safeMax;
     const sl = Math.max(4, l * scale);
     const sw = Math.max(4, w * scale);
     const sh = Math.max(4, h * scale);
@@ -63,8 +72,8 @@ export function BoxIsoPreview({ l, w, h, maxDim, color }: BoxIsoPreviewProps) {
       if (vy > maxY) maxY = vy;
     }
 
-    const cx = 28 - (minX + maxX) / 2;
-    const cy = 28 - (minY + maxY) / 2;
+    const cx = half - (minX + maxX) / 2;
+    const cy = half - (minY + maxY) / 2;
     const pts = rawVerts.map(([vx, vy]) => [
       Number((vx + cx).toFixed(2)),
       Number((vy + cy).toFixed(2)),
@@ -78,34 +87,34 @@ export function BoxIsoPreview({ l, w, h, maxDim, color }: BoxIsoPreviewProps) {
       left: fmt([3, 2, 6, 7]),
       right: fmt([2, 1, 5, 6]),
     };
-  }, [l, w, h, maxDim]);
+  }, [l, w, h, maxDim, size]);
 
   return (
     <svg
-      width={56}
-      height={56}
-      viewBox="0 0 56 56"
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
       className="shrink-0"
       aria-hidden="true"
     >
       <polygon
         points={polygons.top}
         fill={shadeHex(color, 1.12)}
-        className="stroke-border-strong"
+        className="stroke-fg"
         strokeWidth="1"
         strokeLinejoin="miter"
       />
       <polygon
         points={polygons.left}
         fill={shadeHex(color, 0.94)}
-        className="stroke-border-strong"
+        className="stroke-fg"
         strokeWidth="1"
         strokeLinejoin="miter"
       />
       <polygon
         points={polygons.right}
         fill={shadeHex(color, 0.78)}
-        className="stroke-border-strong"
+        className="stroke-fg"
         strokeWidth="1"
         strokeLinejoin="miter"
       />

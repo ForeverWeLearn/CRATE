@@ -3,7 +3,7 @@ import { CRATE_LIMITS } from "../../constants/defaults";
 import { usePackingStore } from "../../store/usePackingStore";
 import { Button } from "../ui/Button";
 import { NumberSlider } from "../ui/NumberSlider";
-import { BoxTypeRow } from "./BoxTypeRow";
+import { BoxTypeItem } from "./BoxTypeItem";
 
 interface RightSidebarProps {
   onOpenNewBox: () => void;
@@ -144,12 +144,12 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
 
       <div className="ui-divider-h" />
 
-      <div className="p-sm flex-1 min-h-0 overflow-y-auto flex flex-col gap-xs">
+      <div className="p-sm flex-1 min-h-0 overflow-y-auto grid grid-cols-2 gap-xs">
         {boxTypes.length === 0 ? (
           <div className="text-muted m-auto">NO BOX</div>
         ) : (
           boxTypes.map((bt) => (
-            <BoxTypeRow
+            <BoxTypeItem
               key={bt.id}
               boxType={bt}
               placedCount={placedCountByType.get(bt.id) ?? 0}

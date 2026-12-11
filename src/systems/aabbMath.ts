@@ -131,7 +131,7 @@ export function snapCoord(
 ): number {
   const clamped = Math.max(0, Math.min(maxCoord, raw));
   if (snapSurface && snapValues.length > 0) {
-    const threshold = Math.max(28, snapGrid * 0.65);
+    const threshold = Math.max(100, snapGrid * 0.65);
     let best = clamped;
     let bestDist = threshold;
     for (const target of snapValues) {

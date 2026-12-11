@@ -2,12 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-mono:
-    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    monospace;
-  --font-sans:
-    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-bg: var(--theme-bg);
   --color-surface: var(--theme-surface);
@@ -57,6 +52,9 @@
 }
 
 @layer base {
+  * {
+    @apply border-border outline-border;
+  }
   *,
   *::before,
   *::after {
@@ -301,7 +299,7 @@
     color: var(--color-fg);
     padding: var(--spacing-sm);
   }
-
+  /*
   .ui-box-card {
     display: flex;
     align-items: center;
@@ -309,13 +307,10 @@
     padding: 8px 10px;
     border: 1px solid var(--color-border);
     background-color: var(--color-surface);
-    transition:
-      border-color 120ms ease,
-      background-color 120ms ease;
   }
   .ui-box-card:hover {
     border-color: var(--color-border-strong);
-  }
+  }*/
 
   .ui-label {
     font-weight: 600;
