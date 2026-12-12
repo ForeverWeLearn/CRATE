@@ -35,8 +35,8 @@ export function NewBoxModal({ open, onClose }: NewBoxModalProps) {
 
   return (
     <Modal open={open} title="NEW BOX" onClose={onClose}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-sm">
-        <div className="grid grid-cols-2 gap-sm">
+      <form onSubmit={handleSubmit} className="gap-sm flex flex-col">
+        <div className="gap-sm grid grid-cols-2">
           <input
             id="new-box-name"
             type="text"
@@ -57,7 +57,7 @@ export function NewBoxModal({ open, onClose }: NewBoxModalProps) {
           />
         </div>
 
-        <div className="grid grid-cols-3 gap-sm">
+        <div className="gap-sm grid grid-cols-3">
           <NumberSlider
             prefix="L"
             suffix="MM"
@@ -96,7 +96,7 @@ export function NewBoxModal({ open, onClose }: NewBoxModalProps) {
           />
         </div>
 
-        <div className="flex justify-end gap-sm pt-sm border-t border-border">
+        <div className="gap-sm pt-sm border-border flex justify-end border-t">
           <Button label="CANCEL" onClick={onClose} />
           <Button type="submit" label="ADD BOX" active />
         </div>

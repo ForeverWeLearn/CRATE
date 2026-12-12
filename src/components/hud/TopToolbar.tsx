@@ -1,8 +1,8 @@
 import {
   Box,
+  Boxes,
   Magnet,
   Moon,
-  Palette,
   PanelRightClose,
   PanelRightOpen,
   Redo2,
@@ -50,8 +50,8 @@ export function TopToolbar() {
   const toggleSidebar = usePackingStore((s) => s.toggleSidebar);
 
   return (
-    <header className="ui-panel fixed top-3 left-3 right-3 z-30 flex items-center gap-sm p-sm">
-      <div className="flex-1 min-w-fit flex items-center justify-start gap-sm">
+    <header className="top-md left-md right-md gap-md fixed z-3 flex items-center justify-between">
+      <div className="bg-surface p-sm gap-xs flex border">
         <Button
           icon={<Undo2 size={16} />}
           disabled={!canUndo}
@@ -66,7 +66,7 @@ export function TopToolbar() {
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 min-w-0">
+      <div className="bg-surface p-sm gap-xs flex items-center overflow-x-scroll border">
         <Button
           icon={<Magnet size={16} />}
           active={preferences.snapSurface}
@@ -95,6 +95,8 @@ export function TopToolbar() {
             ))}
           </fieldset>
         </Tooltip>
+
+        <div className="ui-divider-v" />
 
         <Tooltip content="VIEW PRESETS">
           <fieldset className="ui-seg-group shrink-0" aria-label="VIEW PRESETS">
@@ -125,9 +127,9 @@ export function TopToolbar() {
           />
         </Tooltip>
 
-        <Tooltip content="COLOR">
+        <Tooltip content="BOXES COLOR">
           <Button
-            icon={<Palette size={16} />}
+            icon={<Boxes size={16} />}
             onClick={toggleWhiteBoxes}
             active={!preferences.whiteBoxes}
           />
@@ -147,7 +149,7 @@ export function TopToolbar() {
         />
       </div>
 
-      <div className="flex-1 min-w-fit flex items-center justify-end gap-sm">
+      <div className="bg-surface p-sm gap-xs flex min-w-fit items-center justify-end border">
         <Button
           icon={
             preferences.theme === "dark" ? (

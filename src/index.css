@@ -18,8 +18,12 @@
   --text-base: 12px;
 
   --spacing: 0.5rem;
-  --spacing-xs: 0.8rem;
-  --spacing-sm: 1.2rem;
+  --spacing-xs: var(--spacing);
+  --spacing-sm: calc(var(--spacing-xs) * 1.618);
+  --spacing-md: calc(var(--spacing-sm) * 1.618);
+  --spacing-lg: calc(var(--spacing-md) * 1.618);
+  --spacing-xl: calc(var(--spacing-lg) * 1.618);
+
   --spacing-unit-sm: 2rem;
   --spacing-unit: 3.5rem;
   --spacing-slider: 10rem;
@@ -108,12 +112,6 @@
 }
 
 @layer components {
-  .ui-panel {
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    color: var(--color-fg);
-  }
-
   .ui-divider-v {
     width: 1px;
     height: 22px;

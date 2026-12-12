@@ -25,6 +25,12 @@
       "a11y": {
         "noAutofocus": "off",
         "noSvgWithoutTitle": "off"
+      },
+      "nursery": {
+        "useTailwindSortedClasses": {
+          "level": "warn",
+          "fix": "safe"
+        }
       }
     }
   },

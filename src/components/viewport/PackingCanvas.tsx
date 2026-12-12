@@ -170,13 +170,13 @@ export function PackingCanvas() {
     : undefined;
 
   return (
-    <div className="relative w-full h-full overflow-hidden">
-      <div ref={mountRef} className="w-full h-full cursor-all-scroll" />
+    <div className="relative h-full w-full overflow-hidden">
+      <div ref={mountRef} className="h-full w-full cursor-all-scroll" />
 
       {activeDrag && (
         <div
           ref={badgeRef}
-          className="fixed z-40 px-2 py-1 font-medium bg-fg text-bg pointer-events-none"
+          className="bg-fg text-bg pointer-events-none fixed z-40 px-2 py-1 font-medium"
           style={{
             left: activeDrag.clientX + 14,
             top: activeDrag.clientY + 14,
@@ -187,7 +187,7 @@ export function PackingCanvas() {
       )}
 
       {selectedBox && selectedType && !activeDrag && (
-        <div className="ui-panel fixed bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-sm p-sm">
+        <div className="bg-surface gap-xs p-sm fixed bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center border">
           <Button
             icon={<Rotate3d size={16} />}
             tooltip="ROTATE 90° (R / RIGHT CLICK)"

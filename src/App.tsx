@@ -12,7 +12,7 @@ export default function App() {
   const [csvOpen, setCsvOpen] = useState(false);
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden bg-bg">
+    <main className="bg-bg relative h-screen w-screen overflow-hidden">
       <PackingCanvas />
       <TopToolbar />
       <RightSidebar

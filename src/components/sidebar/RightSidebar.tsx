@@ -19,6 +19,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
   const renameBoxType = usePackingStore((s) => s.renameBoxType);
   const setBoxQuantity = usePackingStore((s) => s.setBoxQuantity);
   const setActiveDrag = usePackingStore((s) => s.setActiveDrag);
+  const resetWorkspace = usePackingStore((s) => s.resetWorkspace);
 
   const placedCountByType = useMemo(() => {
     const counts = new Map<string, number>();
@@ -54,13 +55,13 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
   return (
     <aside
       aria-hidden={!open}
-      className={`ui-panel fixed top-1/2 -translate-y-1/2 right-3 z-20 w-lg h-fit min-h-[40svh] max-h-[80svh] flex flex-col ${
+      className={`bg-surface right-md bottom-md fixed top-16 z-2 flex w-32 flex-col border sm:w-64 ${
         open
-          ? "translate-x-0 pointer-events-auto"
-          : "translate-x-999 pointer-events-none"
+          ? "pointer-events-auto translate-x-0"
+          : "pointer-events-none translate-x-999"
       }`}
     >
-      <div className="p-sm flex flex-col gap-xs shrink-0">
+      <div className="p-md gap-xs flex shrink-0 flex-col">
         <div
           className="ui-efficiency-bar"
           role="progressbar"
@@ -76,7 +77,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
             <span>{fillPct}%</span>
           </div>
           <div
-            className="ui-efficiency-layer bg-accent text-accent-fg transition-[clip-path] duration-150 ease-out p-xs"
+            className="ui-efficiency-layer bg-accent text-accent-fg p-xs transition-[clip-path] duration-150 ease-out"
             style={{ clipPath: `inset(0 ${100 - fillPct}% 0 0)` }}
           >
             <span>
@@ -86,7 +87,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-xs">
+        <div className="gap-xs grid sm:grid-cols-3">
           <NumberSlider
             value={crate.l}
             min={CRATE_LIMITS.min}
@@ -125,7 +126,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
 
       <div className="ui-divider-h" />
 
-      <div className="p-sm grid grid-cols-2 gap-xs shrink-0">
+      <div className="p-md gap-xs grid shrink-0 grid-cols-2">
         <Button
           label="NEW BOX"
           tooltip="CREATE NEW BOX TYPE"
@@ -144,7 +145,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
 
       <div className="ui-divider-h" />
 
-      <div className="p-sm flex-1 min-h-0 overflow-y-auto grid grid-cols-2 gap-xs">
+      <div className="p-md gap-xs grid min-h-0 flex-1 overflow-y-auto sm:grid-cols-2">
         {boxTypes.length === 0 ? (
           <div className="text-muted m-auto">NO BOX</div>
         ) : (
@@ -170,6 +171,18 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
             />
           ))
         )}
+      </div>
+
+      <div className="ui-divider-h" />
+
+      <div className="p-md">
+        <Button
+          label="RESET"
+          tooltip="RESET WORKSPACE TO DEFAULTS"
+          tooltipSide="top"
+          className="w-full"
+          onClick={resetWorkspace}
+        />
       </div>
     </aside>
   );

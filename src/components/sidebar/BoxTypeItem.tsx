@@ -1,10 +1,7 @@
-import { X } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import type { BoxType } from "../../types/packing";
-import { Button } from "../ui/Button";
 import { NumberSlider } from "../ui/NumberSlider";
-import { Tooltip } from "../ui/Tooltip";
 import { BoxIsoPreview } from "./BoxIsoPreview";
 
 interface BoxTypeRowProps {
@@ -59,10 +56,10 @@ export function BoxTypeItem({
   return (
     <div
       onPointerDown={handleCardPointerDown}
-      className={`flex flex-col items-center border p-sm ${
+      className={`p-sm flex flex-col items-center border ${
         remaining > 0
           ? "cursor-pointer"
-          : "cursor-not-allowed opacity-65 border-transparent grayscale-100"
+          : "cursor-not-allowed border-transparent opacity-65 grayscale-100"
       }`}
     >
       <BoxIsoPreview
@@ -73,12 +70,12 @@ export function BoxTypeItem({
         color={boxType.color}
       />
 
-      <div className="min-w-0 flex-1 flex flex-col gap-sm items-center justify-center *:grow">
+      <div className="gap-sm flex min-w-0 flex-1 flex-col items-center justify-center *:grow">
         <span className="text-muted truncate">
           {boxType.l}×{boxType.w}×{boxType.h}
         </span>
 
-        <div className="grid w-full gap-xs">
+        <div className="gap-xs grid w-full">
           <input
             ref={nameInputRef}
             type="text"
@@ -92,7 +89,7 @@ export function BoxTypeItem({
                 setEditingName(false);
               }
             }}
-            className="h-unit w-full px-1 font-semibold text-fg text-center border focus:border-border-strong outline-none leading-none"
+            className="h-unit text-fg focus:border-border-strong w-full border px-1 text-center leading-none font-semibold outline-none"
           />
           <NumberSlider
             prefix={`${placedCount}`}

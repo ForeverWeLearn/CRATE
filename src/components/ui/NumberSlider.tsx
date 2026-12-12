@@ -126,12 +126,12 @@ export function NumberSlider({
     <div
       ref={containerRef}
       onPointerDown={onPointerDown}
-      className={`ui-slider-num relative flex items-stretch overflow-hidden cursor-w-resize ${className}`}
+      className={`ui-slider-num relative flex cursor-w-resize items-stretch overflow-hidden ${className}`}
     >
       <div className="ui-slider-fill" style={{ width: `${pct}%` }} />
 
       {prefix && (
-        <span className="relative z-10 flex items-center pl-1.5 pr-1 font-semibold text-muted pointer-events-none shrink-0">
+        <span className="text-muted pointer-events-none relative z-10 flex shrink-0 items-center pr-1 pl-1.5 font-semibold">
           {prefix}
         </span>
       )}
@@ -153,16 +153,16 @@ export function NumberSlider({
               setEditing(false);
             }
           }}
-          className="relative z-10 w-full h-full px-1.5 font-medium bg-transparent text-fg outline-none text-right"
+          className="text-fg relative z-10 h-full w-full bg-transparent px-1.5 text-right font-medium outline-none"
         />
       ) : (
-        <span className="relative z-10 flex-1 flex items-center justify-end px-1.5 font-medium text-right text-fg pointer-events-none truncate">
+        <span className="text-fg pointer-events-none relative z-10 flex flex-1 items-center justify-end truncate px-1.5 text-right font-medium">
           {value}
-          {suffix ? <span className="ml-0.5 text-muted">{suffix}</span> : null}
+          {suffix ? <span className="text-muted ml-0.5">{suffix}</span> : null}
         </span>
       )}
 
-      <div className="relative z-10 flex flex-col w-unit-sm shrink-0 border-l border-border/50 select-none">
+      <div className="w-unit-sm border-border/50 relative z-10 flex shrink-0 flex-col border-l select-none">
         <button
           type="button"
           tabIndex={-1}
@@ -173,7 +173,7 @@ export function NumberSlider({
             e.stopPropagation();
           }}
           onClick={(e) => handleStep(1, e)}
-          className="flex-1 flex items-center justify-center text-xs leading-none text-muted hover:text-fg hover:bg-black/10 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+          className="text-muted hover:text-fg flex flex-1 cursor-pointer items-center justify-center text-xs leading-none hover:bg-black/10 disabled:pointer-events-none disabled:opacity-35"
         >
           ▲
         </button>
@@ -187,7 +187,7 @@ export function NumberSlider({
             e.stopPropagation();
           }}
           onClick={(e) => handleStep(-1, e)}
-          className="flex-1 flex items-center justify-center text-xs leading-none text-muted hover:text-fg hover:bg-black/10 border-t border-border/50 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+          className="text-muted hover:text-fg border-border/50 flex flex-1 cursor-pointer items-center justify-center border-t text-xs leading-none hover:bg-black/10 disabled:pointer-events-none disabled:opacity-35"
         >
           ▼
         </button>

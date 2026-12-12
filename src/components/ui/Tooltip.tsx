@@ -81,7 +81,7 @@ export function Tooltip({
     <span
       ref={wrapRef}
       role="tooltip"
-      className="inline-flex"
+      className="flex"
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
       onMouseDown={handleLeave}

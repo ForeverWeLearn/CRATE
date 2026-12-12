@@ -51,14 +51,14 @@ export function CsvImportModal({ open, onClose }: CsvImportModalProps) {
         </div>
 
         {errors.length > 0 && (
-          <div className="p-sm border border-danger text-danger flex flex-col gap-0.5 max-h-24 overflow-y-auto">
+          <div className="p-sm border-danger text-danger flex max-h-24 flex-col gap-0.5 overflow-y-auto border">
             {errors.map((err) => (
               <span key={err}>{err}</span>
             ))}
           </div>
         )}
 
-        <div className="flex justify-end gap-sm pt-sm border-t border-border">
+        <div className="gap-sm pt-sm border-border flex justify-end border-t">
           <Button label="CANCEL" onClick={onClose} />
           <Button type="submit" label="SUBMIT" active />
         </div>
