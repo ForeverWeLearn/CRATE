@@ -129,13 +129,13 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
       <div className="p-md gap-xs grid shrink-0 grid-cols-2">
         <Button
           label="NEW BOX"
-          tooltip="CREATE NEW BOX TYPE"
+          tooltip="CREATE NEW BOX"
           tooltipSide="bottom"
           className="w-full"
           onClick={onOpenNewBox}
         />
         <Button
-          label="CSV"
+          label="FROM CSV"
           tooltip="IMPORT BOXES FROM CSV"
           tooltipSide="bottom"
           className="w-full"

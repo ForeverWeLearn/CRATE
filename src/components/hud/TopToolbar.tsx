@@ -55,13 +55,13 @@ export function TopToolbar() {
         <Button
           icon={<Undo2 size={16} />}
           disabled={!canUndo}
-          tooltip="UNDO (CTRL+Z)"
+          tooltip="CTRL+Z"
           onClick={undo}
         />
         <Button
           icon={<Redo2 size={16} />}
           disabled={!canRedo}
-          tooltip="REDO (CTRL+Y)"
+          tooltip="CTRL+Y"
           onClick={redo}
         />
       </div>
@@ -70,17 +70,14 @@ export function TopToolbar() {
         <Button
           icon={<Magnet size={16} />}
           active={preferences.snapSurface}
-          tooltip="SNAP TO SURFACES"
+          tooltip="SNAP"
           onClick={toggleSnapSurface}
         />
 
         <div className="ui-divider-v" />
 
-        <Tooltip content="PROJECTION MODE">
-          <fieldset
-            className="ui-seg-group shrink-0"
-            aria-label="PROJECTION MODE"
-          >
+        <Tooltip content="PROJECTION">
+          <fieldset className="ui-seg-group shrink-0" aria-label="PROJECTION">
             {PROJECTIONS.map((mode) => (
               <button
                 key={mode.id}
@@ -98,8 +95,8 @@ export function TopToolbar() {
 
         <div className="ui-divider-v" />
 
-        <Tooltip content="VIEW PRESETS">
-          <fieldset className="ui-seg-group shrink-0" aria-label="VIEW PRESETS">
+        <Tooltip content="VIEW">
+          <fieldset className="ui-seg-group shrink-0" aria-label="VIEW">
             {VIEW_PRESETS.map((preset) => (
               <button
                 key={preset.id}
@@ -127,7 +124,7 @@ export function TopToolbar() {
           />
         </Tooltip>
 
-        <Tooltip content="BOXES COLOR">
+        <Tooltip content="BOX COLOR">
           <Button
             icon={<Boxes size={16} />}
             onClick={toggleWhiteBoxes}
@@ -142,14 +139,14 @@ export function TopToolbar() {
           min={OUTLINE_LIMITS.min}
           max={OUTLINE_LIMITS.max}
           step={OUTLINE_LIMITS.step}
-          prefix="EDGE"
-          tooltip="BOX OUTLINE THICKNESS [0-3]"
-          className="w-slider shrink-0"
+          prefix="OUTLINE"
+          tooltip="BOX OUTLINE THICKNESS"
+          className="w-24"
           onChange={setOutlineThickness}
         />
       </div>
 
-      <div className="bg-surface p-sm gap-xs flex min-w-fit items-center justify-end border">
+      <div className="bg-surface p-sm gap-xs flex border">
         <Button
           icon={
             preferences.theme === "dark" ? (

@@ -22,7 +22,7 @@ export interface SceneThemeTokens {
 export const LIGHT_SCENE_THEME: SceneThemeTokens = {
   background: 0xf4f4f5,
   floorPlane: 0xececef,
-  gridMajor: 0xc4c4cc,
+  gridMajor: 0xbababa,
   gridMinor: 0xdedee4,
   crateEdge: 0x18181b,
   crateFloor: 0xffffff,
@@ -34,14 +34,14 @@ export const LIGHT_SCENE_THEME: SceneThemeTokens = {
 
 export const DARK_SCENE_THEME: SceneThemeTokens = {
   background: 0x0c0c0e,
-  floorPlane: 0x000000,
-  gridMajor: 0x323238,
+  floorPlane: 0xececef,
+  gridMajor: 0xbababa,
   gridMinor: 0x202026,
   crateEdge: 0xf4f4f5,
-  crateFloor: 0x18181c,
+  crateFloor: 0xffffff,
   boxEdge: 0x09090b,
-  selectedEdge: 0xffffff,
-  ghostValid: 0xfafafa,
+  selectedEdge: 0x000000,
+  ghostValid: 0x18181b,
   ghostInvalid: 0xef4444,
 };
 

@@ -25,19 +25,19 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
   return (
     <div
       role="dialog"
-      className="ui-modal-backdrop"
+      className="fixed inset-0 z-5 flex items-center justify-center"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="ui-modal"
+        className="bg-surface p-md w-full max-w-96 border"
         role="dialog"
         aria-modal="true"
         aria-label={title}
       >
-        <div className="pb-sm mb-sm border-border flex items-center justify-between border-b">
-          <h2 className="text-fg font-semibold tracking-wider">{title}</h2>
+        <div className="pb-md mb-md flex items-center justify-between border-b">
+          <h2 className="text-fg font-bold tracking-wider">{title}</h2>
           <Button icon={<X size={16} />} tooltip="CLOSE" onClick={onClose} />
         </div>
         {children}

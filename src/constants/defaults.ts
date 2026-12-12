@@ -20,8 +20,8 @@ export const BOX_LIMITS = {
 
 export const OUTLINE_LIMITS = {
   min: 0,
-  max: 3,
-  step: 0.5,
+  max: 4,
+  step: 1,
 } as const;
 
 export const SNAP_GRID_OPTIONS: SnapGridValue[] = [1, 20, 50, 200];
@@ -131,6 +131,6 @@ export const DEFAULT_PREFERENCES: WorkspacePreferences = {
   showCrate: true,
   monochrome: false,
   whiteBoxes: false,
-  outlineThickness: 1.5,
+  outlineThickness: 2,
   theme: "light",
 };

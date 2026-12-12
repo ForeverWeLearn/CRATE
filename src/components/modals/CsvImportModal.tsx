@@ -10,7 +10,7 @@ interface CsvImportModalProps {
   onClose: () => void;
 }
 
-const SAMPLE_CSV = `CARTON-X, 2, 600, 400, 300\nCARTON-Y, 3, 400, 300, 250`;
+const SAMPLE_CSV = `CARTON-X 2 600 400 300\nCARTON-Y 3 400 300 250`;
 
 export function CsvImportModal({ open, onClose }: CsvImportModalProps) {
   const importBoxTypesCsv = usePackingStore((s) => s.importBoxTypesCsv);
@@ -34,7 +34,7 @@ export function CsvImportModal({ open, onClose }: CsvImportModalProps) {
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <label htmlFor="csv-rows" className="ui-label">
-            BOX, QUANTITY, L, W, H
+            BOX QUANTITY L W H [SPACE or COMMAS]
           </label>
           <textarea
             id="csv-rows"
@@ -44,7 +44,7 @@ export function CsvImportModal({ open, onClose }: CsvImportModalProps) {
               setText(e.target.value);
               if (errors.length > 0) setErrors([]);
             }}
-            placeholder="BOX_A, 4, 500, 400, 300"
+            placeholder="BOX-A 4 500 400 300"
             autoFocus
             className="ui-textarea"
           />
@@ -58,9 +58,9 @@ export function CsvImportModal({ open, onClose }: CsvImportModalProps) {
           </div>
         )}
 
-        <div className="gap-sm pt-sm border-border flex justify-end border-t">
+        <div className="gap-sm pt-md border-border flex justify-end border-t">
           <Button label="CANCEL" onClick={onClose} />
-          <Button type="submit" label="SUBMIT" active />
+          <Button type="submit" label="SUBMIT" active className="px-xl" />
         </div>
       </form>
     </Modal>
