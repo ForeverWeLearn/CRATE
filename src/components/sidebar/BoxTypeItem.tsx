@@ -70,7 +70,7 @@ export function BoxTypeItem({
         color={boxType.color}
       />
 
-      <div className="gap-sm flex min-w-0 flex-1 flex-col items-center justify-center *:grow">
+      <div className="gap-sm pt-md flex min-w-0 flex-1 flex-col items-center justify-center *:grow">
         <span className="text-muted truncate">
           {boxType.l}×{boxType.w}×{boxType.h}
         </span>
@@ -89,7 +89,7 @@ export function BoxTypeItem({
                 setEditingName(false);
               }
             }}
-            className="h-unit text-fg focus:border-border-strong w-full border px-1 text-center leading-none font-semibold outline-none"
+            className="h-unit text-fg focus:border-border-strong hover:border-border w-full border border-transparent px-1 text-center leading-none font-semibold outline-none"
           />
           <NumberSlider
             prefix={`${placedCount}`}

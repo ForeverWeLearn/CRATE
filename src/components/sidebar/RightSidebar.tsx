@@ -63,21 +63,21 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
     >
       <div className="p-md gap-xs flex shrink-0 flex-col">
         <div
-          className="ui-efficiency-bar"
+          className="h-unit border-border-strong relative w-full overflow-hidden border"
           role="progressbar"
           aria-valuenow={fillPct}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label="VOLUME EFFICIENCY"
         >
-          <div className="ui-efficiency-layer text-fg p-xs">
+          <div className="ui-efficiency-layer text-fg">
             <span>
               {totalPlaced}/{totalRequired}
             </span>
             <span>{fillPct}%</span>
           </div>
           <div
-            className="ui-efficiency-layer bg-accent text-accent-fg p-xs transition-[clip-path] duration-150 ease-out"
+            className="ui-efficiency-layer bg-accent text-accent-fg"
             style={{ clipPath: `inset(0 ${100 - fillPct}% 0 0)` }}
           >
             <span>
