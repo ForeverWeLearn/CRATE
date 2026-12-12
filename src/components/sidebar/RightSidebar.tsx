@@ -55,7 +55,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
   return (
     <aside
       aria-hidden={!open}
-      className={`bg-surface right-md bottom-md fixed top-16 z-2 flex w-32 flex-col border sm:w-64 ${
+      className={`bg-surface right-md bottom-md fixed top-16 z-2 flex w-32 flex-col border lg:w-64 ${
         open
           ? "pointer-events-auto translate-x-0"
           : "pointer-events-none translate-x-999"
@@ -87,13 +87,14 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
           </div>
         </div>
 
-        <div className="gap-xs grid sm:grid-cols-3">
+        <div className="gap-xs grid lg:grid-cols-3">
           <NumberSlider
             value={crate.l}
             min={CRATE_LIMITS.min}
             max={CRATE_LIMITS.max}
             step={CRATE_LIMITS.step}
             prefix="L"
+            suffix="MM"
             tooltip="CRATE LENGTH"
             tooltipSide="bottom"
             className="w-full cursor-w-resize"
@@ -105,6 +106,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
             max={CRATE_LIMITS.max}
             step={CRATE_LIMITS.step}
             prefix="W"
+            suffix="MM"
             tooltip="CRATE WIDTH"
             tooltipSide="bottom"
             className="w-full cursor-w-resize"
@@ -116,6 +118,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
             max={CRATE_LIMITS.max}
             step={CRATE_LIMITS.step}
             prefix="H"
+            suffix="MM"
             tooltip="CRATE HEIGHT"
             tooltipSide="bottom"
             className="w-full cursor-w-resize"
@@ -145,7 +148,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
 
       <div className="ui-divider-h" />
 
-      <div className="p-md gap-xs grid min-h-0 flex-1 overflow-y-auto sm:grid-cols-2">
+      <div className="p-md gap-xs grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-2">
         {boxTypes.length === 0 ? (
           <div className="text-muted m-auto">NO BOX</div>
         ) : (

@@ -32,7 +32,7 @@ export function CsvImportModal({ open, onClose }: CsvImportModalProps) {
   return (
     <Modal open={open} title="CSV IMPORT" onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
+        <div className="gap-sm flex flex-col">
           <label htmlFor="csv-rows" className="ui-label">
             BOX QUANTITY L W H [SPACE or COMMAS]
           </label>
@@ -60,7 +60,7 @@ export function CsvImportModal({ open, onClose }: CsvImportModalProps) {
 
         <div className="gap-sm pt-md border-border flex justify-end border-t">
           <Button label="CANCEL" onClick={onClose} />
-          <Button type="submit" label="SUBMIT" active className="px-xl" />
+          <Button type="submit" label="SUBMIT" active className="px-lg" />
         </div>
       </form>
     </Modal>
