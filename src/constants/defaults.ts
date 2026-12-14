@@ -7,9 +7,9 @@ import type {
 } from "../types/packing";
 
 export const CRATE_LIMITS = {
-  min: 300,
+  min: 500,
   max: 3000,
-  step: 100,
+  step: 10,
 } as const;
 
 export const BOX_LIMITS = {
