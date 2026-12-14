@@ -64,14 +64,74 @@ export class CrateVisuals {
       this.cageLines.geometry.dispose();
       this.group.remove(this.cageLines);
     }
-    const boxGeo = new THREE.BoxGeometry(l, h, w);
-    const edges = new THREE.EdgesGeometry(boxGeo);
-    boxGeo.dispose();
+    const halfL = l / 2;
+    const halfH = h / 2;
+    const halfW = w / 2;
     const lineGeo = new LineSegmentsGeometry();
-    lineGeo.setPositions(edges.attributes.position.array as Float32Array);
-    edges.dispose();
+    // 9 persistent crate edges (omitting the 3 front edges meeting at +X, +Y, +Z)
+    lineGeo.setPositions(
+      new Float32Array([
+        // 4 floor edges
+        -halfL,
+        -halfH,
+        -halfW,
+        halfL,
+        -halfH,
+        -halfW,
+        halfL,
+        -halfH,
+        -halfW,
+        halfL,
+        -halfH,
+        halfW,
+        halfL,
+        -halfH,
+        halfW,
+        -halfL,
+        -halfH,
+        halfW,
+        -halfL,
+        -halfH,
+        halfW,
+        -halfL,
+        -halfH,
+        -halfW,
+        // 3 vertical edges (omitting front corner at +halfL, +halfW)
+        -halfL,
+        -halfH,
+        -halfW,
+        -halfL,
+        halfH,
+        -halfW,
+        halfL,
+        -halfH,
+        -halfW,
+        halfL,
+        halfH,
+        -halfW,
+        -halfL,
+        -halfH,
+        halfW,
+        -halfL,
+        halfH,
+        halfW,
+        // 2 back top edges
+        -halfL,
+        halfH,
+        -halfW,
+        halfL,
+        halfH,
+        -halfW,
+        -halfL,
+        halfH,
+        -halfW,
+        -halfL,
+        halfH,
+        halfW,
+      ]),
+    );
     this.cageLines = new LineSegments2(lineGeo, this.cageMat);
-    this.cageLines.position.set(0, h / 2, 0);
+    this.cageLines.position.set(0, halfH, 0);
     this.cageLines.computeLineDistances();
     this.group.add(this.cageLines);
 
@@ -82,8 +142,6 @@ export class CrateVisuals {
 
     const stepMm = snapGrid >= 200 ? 200 : snapGrid >= 50 ? 100 : 100;
     const pts: number[] = [];
-    const halfL = l / 2;
-    const halfW = w / 2;
     for (let xMm = stepMm; xMm < crate.l; xMm += stepMm) {
       const wx = xMm * MM_TO_WORLD - halfL;
       pts.push(wx, 0.0008, -halfW, wx, 0.0008, halfW);
