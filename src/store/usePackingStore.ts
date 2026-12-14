@@ -42,11 +42,18 @@ export interface PackingStoreState {
   activeDrag: ActiveDragState | null;
   sidebarOpen: boolean;
   cameraPresetTrigger: number;
+  layerCount: number;
+  activeLayer: number;
+  viewLayer: number | null;
 
   setSelectedBoxId: (id: string | null) => void;
   setActiveDrag: (drag: ActiveDragState | null) => void;
   rotateActiveDrag: () => void;
   toggleSidebar: () => void;
+  addLayer: () => void;
+  setActiveLayer: (layer: number) => void;
+  toggleViewLayer: (layer: number) => void;
+  setBoxLayer: (boxId: string, layer: number) => void;
 
   undo: () => void;
   redo: () => void;
@@ -125,6 +132,24 @@ function createDefaultSnapshot(): PackingSnapshot {
   };
 }
 
+function getMaxBoxLayer(placedBoxes: PlacedBox[]): number {
+  let max = 1;
+  for (const b of placedBoxes) {
+    if (b.layer > max) max = b.layer;
+  }
+  return max;
+}
+
+function normalizePlacedBoxes(boxes: PlacedBox[]): PlacedBox[] {
+  return boxes.map((b) => ({
+    ...b,
+    layer:
+      typeof b.layer === "number" && Number.isInteger(b.layer) && b.layer >= 1
+        ? b.layer
+        : 1,
+  }));
+}
+
 function isValidCrate(value: unknown): value is CrateDimensions {
   if (!value || typeof value !== "object") return false;
   const c = value as Record<string, unknown>;
@@ -178,6 +203,9 @@ export const usePackingStore = create<PackingStoreState>()(
       activeDrag: null,
       sidebarOpen: true,
       cameraPresetTrigger: 0,
+      layerCount: 1,
+      activeLayer: 1,
+      viewLayer: null,
 
       setSelectedBoxId: (id) => set({ selectedBoxId: id }),
       setActiveDrag: (drag) => set({ activeDrag: drag }),
@@ -191,6 +219,67 @@ export const usePackingStore = create<PackingStoreState>()(
         ),
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
 
+      addLayer: () =>
+        set((s) => {
+          if (!s.placedBoxes.some((b) => b.layer === s.layerCount)) return {};
+          const nextLayer = s.layerCount + 1;
+          return {
+            layerCount: nextLayer,
+            activeLayer: nextLayer,
+            viewLayer: null,
+          };
+        }),
+
+      setActiveLayer: (layer) =>
+        set((s) => ({
+          activeLayer: Math.max(1, Math.min(s.layerCount, Math.round(layer))),
+          viewLayer: null,
+        })),
+
+      toggleViewLayer: (layer) =>
+        set((s) => {
+          const clamped = Math.max(
+            1,
+            Math.min(s.layerCount, Math.round(layer)),
+          );
+          const nextViewLayer = s.viewLayer === clamped ? null : clamped;
+          const selected = s.selectedBoxId
+            ? s.placedBoxes.find((b) => b.id === s.selectedBoxId)
+            : undefined;
+          const hideSelected =
+            nextViewLayer !== null &&
+            selected !== undefined &&
+            selected.layer > nextViewLayer;
+          return {
+            viewLayer: nextViewLayer,
+            activeLayer: nextViewLayer !== null ? clamped : s.activeLayer,
+            selectedBoxId: hideSelected ? null : s.selectedBoxId,
+          };
+        }),
+
+      setBoxLayer: (boxId, layer) =>
+        set((s) => {
+          const nextLayer = Math.max(
+            1,
+            Math.min(s.layerCount, Math.round(layer)),
+          );
+          const patch = commit(s, (prev) => {
+            const target = prev.placedBoxes.find((b) => b.id === boxId);
+            if (!target || target.layer === nextLayer) return prev;
+            return {
+              ...prev,
+              placedBoxes: prev.placedBoxes.map((b) =>
+                b.id === boxId ? { ...b, layer: nextLayer } : b,
+              ),
+            };
+          });
+          const hideSelected =
+            s.selectedBoxId === boxId &&
+            s.viewLayer !== null &&
+            nextLayer > s.viewLayer;
+          return hideSelected ? { ...patch, selectedBoxId: null } : patch;
+        }),
+
       undo: () =>
         set((s) => {
           if (s.undoStack.length === 0) return {};
@@ -199,6 +288,10 @@ export const usePackingStore = create<PackingStoreState>()(
             crate: previous.crate,
             boxTypes: previous.boxTypes,
             placedBoxes: previous.placedBoxes,
+            layerCount: Math.max(
+              s.layerCount,
+              getMaxBoxLayer(previous.placedBoxes),
+            ),
             undoStack: s.undoStack.slice(0, -1),
             redoStack: [...s.redoStack, getSnapshot(s)],
             selectedBoxId: null,
@@ -213,6 +306,10 @@ export const usePackingStore = create<PackingStoreState>()(
             crate: next.crate,
             boxTypes: next.boxTypes,
             placedBoxes: next.placedBoxes,
+            layerCount: Math.max(
+              s.layerCount,
+              getMaxBoxLayer(next.placedBoxes),
+            ),
             undoStack: [...s.undoStack, getSnapshot(s)],
             redoStack: s.redoStack.slice(0, -1),
             selectedBoxId: null,
@@ -224,8 +321,18 @@ export const usePackingStore = create<PackingStoreState>()(
           const next = createDefaultSnapshot();
           const prev = getSnapshot(s);
           if (JSON.stringify(prev) === JSON.stringify(next)) {
-            return s.selectedBoxId || s.activeDrag
-              ? { selectedBoxId: null, activeDrag: null }
+            return s.selectedBoxId ||
+              s.activeDrag ||
+              s.layerCount !== 1 ||
+              s.activeLayer !== 1 ||
+              s.viewLayer !== null
+              ? {
+                  selectedBoxId: null,
+                  activeDrag: null,
+                  layerCount: 1,
+                  activeLayer: 1,
+                  viewLayer: null,
+                }
               : {};
           }
           return {
@@ -234,6 +341,9 @@ export const usePackingStore = create<PackingStoreState>()(
             redoStack: [],
             selectedBoxId: null,
             activeDrag: null,
+            layerCount: 1,
+            activeLayer: 1,
+            viewLayer: null,
           };
         }),
 
@@ -287,16 +397,20 @@ export const usePackingStore = create<PackingStoreState>()(
 
       placeNewBox: (typeId, x, y, z, rotated) => {
         const id = makeId("placed");
-        set((s) => ({
-          ...commit(s, (prev) => ({
-            ...prev,
-            placedBoxes: [
-              ...prev.placedBoxes,
-              { id, typeId, x, y, z, rotated },
-            ],
-          })),
-          selectedBoxId: id,
-        }));
+        set((s) => {
+          const layer = Math.max(1, Math.min(s.layerCount, s.activeLayer));
+          const isVisible = s.viewLayer === null || layer <= s.viewLayer;
+          return {
+            ...commit(s, (prev) => ({
+              ...prev,
+              placedBoxes: [
+                ...prev.placedBoxes,
+                { id, typeId, x, y, z, rotated, layer },
+              ],
+            })),
+            selectedBoxId: isVisible ? id : null,
+          };
+        });
         return id;
       },
 
@@ -434,21 +548,49 @@ export const usePackingStore = create<PackingStoreState>()(
         placedBoxes: state.placedBoxes,
         preferences: state.preferences,
         sidebarOpen: state.sidebarOpen,
+        layerCount: state.layerCount,
+        activeLayer: state.activeLayer,
+        viewLayer: state.viewLayer,
       }),
       merge: (persistedState, currentState) => {
         if (!persistedState || typeof persistedState !== "object") {
           return currentState;
         }
         const saved = persistedState as Partial<PackingStoreState>;
+        const placedBoxes = Array.isArray(saved.placedBoxes)
+          ? normalizePlacedBoxes(saved.placedBoxes)
+          : currentState.placedBoxes;
+        const layerCount = Math.max(
+          1,
+          typeof saved.layerCount === "number" &&
+            Number.isInteger(saved.layerCount)
+            ? saved.layerCount
+            : 1,
+          getMaxBoxLayer(placedBoxes),
+        );
+        const activeLayer = Math.max(
+          1,
+          Math.min(
+            layerCount,
+            typeof saved.activeLayer === "number" &&
+              Number.isInteger(saved.activeLayer)
+              ? saved.activeLayer
+              : 1,
+          ),
+        );
+        const viewLayer =
+          typeof saved.viewLayer === "number" &&
+          Number.isInteger(saved.viewLayer) &&
+          saved.viewLayer >= 1
+            ? Math.min(layerCount, saved.viewLayer)
+            : null;
         return {
           ...currentState,
           crate: isValidCrate(saved.crate) ? saved.crate : currentState.crate,
           boxTypes: Array.isArray(saved.boxTypes)
             ? saved.boxTypes
             : currentState.boxTypes,
-          placedBoxes: Array.isArray(saved.placedBoxes)
-            ? saved.placedBoxes
-            : currentState.placedBoxes,
+          placedBoxes,
           preferences:
             saved.preferences && typeof saved.preferences === "object"
               ? { ...DEFAULT_PREFERENCES, ...saved.preferences }
@@ -457,6 +599,9 @@ export const usePackingStore = create<PackingStoreState>()(
             typeof saved.sidebarOpen === "boolean"
               ? saved.sidebarOpen
               : currentState.sidebarOpen,
+          layerCount,
+          activeLayer,
+          viewLayer,
         };
       },
       onRehydrateStorage: () => (state) => {

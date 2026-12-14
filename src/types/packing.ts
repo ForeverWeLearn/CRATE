@@ -27,6 +27,7 @@ export interface PlacedBox {
   y: number;
   z: number;
   rotated: boolean;
+  layer: number;
 }
 
 export interface PackingSnapshot {

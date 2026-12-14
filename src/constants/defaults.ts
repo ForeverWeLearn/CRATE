@@ -111,6 +111,7 @@ export const SAMPLE_PLACED_BOXES: PlacedBox[] = [
     y: 0,
     z: 0,
     rotated: false,
+    layer: 1,
   },
   {
     id: "placed-init-2",
@@ -119,6 +120,7 @@ export const SAMPLE_PLACED_BOXES: PlacedBox[] = [
     y: 0,
     z: 0,
     rotated: false,
+    layer: 1,
   },
 ];
 

@@ -34,6 +34,7 @@ export interface InteractionState {
   placedBoxes: PlacedBox[];
   boxTypesMap: Map<string, BoxType>;
   selectedBoxId: string | null;
+  viewLayer: number | null;
   preferences: WorkspacePreferences;
 }
 

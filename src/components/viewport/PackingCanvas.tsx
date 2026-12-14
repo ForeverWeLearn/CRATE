@@ -1,8 +1,9 @@
-import { Rotate3d, Trash2 } from "lucide-react";
+import { Minus, Plus, Rotate3d, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { PackingViewportEngine } from "../../scene/PackingViewportEngine";
 import { usePackingStore } from "../../store/usePackingStore";
 import { Button } from "../ui/Button";
+import { Tooltip } from "../ui/Tooltip";
 
 export function PackingCanvas() {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -16,6 +17,8 @@ export function PackingCanvas() {
   const activeDrag = usePackingStore((s) => s.activeDrag);
   const preferences = usePackingStore((s) => s.preferences);
   const cameraPresetTrigger = usePackingStore((s) => s.cameraPresetTrigger);
+  const layerCount = usePackingStore((s) => s.layerCount);
+  const viewLayer = usePackingStore((s) => s.viewLayer);
 
   const _setSelectedBoxId = usePackingStore((s) => s.setSelectedBoxId);
   const setActiveDrag = usePackingStore((s) => s.setActiveDrag);
@@ -24,6 +27,7 @@ export function PackingCanvas() {
   const _commitPlacedBoxMove = usePackingStore((s) => s.commitPlacedBoxMove);
   const rotateSelectedBox = usePackingStore((s) => s.rotateSelectedBox);
   const removePlacedBox = usePackingStore((s) => s.removePlacedBox);
+  const setBoxLayer = usePackingStore((s) => s.setBoxLayer);
 
   const boxTypesMap = useMemo(
     () => new Map(boxTypes.map((bt) => [bt.id, bt])),
@@ -45,6 +49,7 @@ export function PackingCanvas() {
         placedBoxes: initial.placedBoxes,
         boxTypesMap: initialMap,
         selectedBoxId: initial.selectedBoxId,
+        viewLayer: initial.viewLayer,
         preferences: initial.preferences,
       },
       {
@@ -66,7 +71,15 @@ export function PackingCanvas() {
 
   useEffect(() => {
     engineRef.current?.syncState(
-      { crate, boxTypes, placedBoxes, boxTypesMap, selectedBoxId, preferences },
+      {
+        crate,
+        boxTypes,
+        placedBoxes,
+        boxTypesMap,
+        selectedBoxId,
+        viewLayer,
+        preferences,
+      },
       cameraPresetTrigger,
     );
   }, [
@@ -75,6 +88,7 @@ export function PackingCanvas() {
     placedBoxes,
     boxTypesMap,
     selectedBoxId,
+    viewLayer,
     preferences,
     cameraPresetTrigger,
   ]);
@@ -188,6 +202,28 @@ export function PackingCanvas() {
 
       {selectedBox && selectedType && !activeDrag && (
         <div className="bg-surface gap-xs p-sm fixed bottom-12 left-1/2 z-20 flex -translate-x-1/2 items-center border">
+          <div className="flex items-center">
+            <Button
+              icon={<Minus size={14} />}
+              disabled={selectedBox.layer <= 1}
+              tooltip="PREVIOUS LAYER"
+              tooltipSide="top"
+              onClick={() => setBoxLayer(selectedBox.id, selectedBox.layer - 1)}
+            />
+            <Tooltip content="BOX LAYER" side="top">
+              <div className="h-unit min-w-unit px-sm flex items-center justify-center border-y font-semibold">
+                L{selectedBox.layer}
+              </div>
+            </Tooltip>
+            <Button
+              icon={<Plus size={14} />}
+              disabled={selectedBox.layer >= layerCount}
+              tooltip="NEXT LAYER"
+              tooltipSide="top"
+              onClick={() => setBoxLayer(selectedBox.id, selectedBox.layer + 1)}
+            />
+          </div>
+          <div className="ui-divider-v" />
           <Button
             icon={<Rotate3d size={16} />}
             tooltip="ROTATE 90° (R / RIGHT CLICK)"

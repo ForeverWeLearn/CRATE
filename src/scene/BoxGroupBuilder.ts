@@ -30,6 +30,7 @@ export function createPlacedBoxNode(
   whiteBoxes: boolean,
   outlineThickness: number,
   selected: boolean,
+  faded: boolean,
   theme: SceneThemeTokens,
   width: number,
   height: number,
@@ -46,10 +47,14 @@ export function createPlacedBoxNode(
     (box.z + eff.w / 2 - crate.w / 2) * MM_TO_WORLD,
   );
 
+  const opacity = faded ? 0.5 : 1;
   const bodyGeo = new THREE.BoxGeometry(wL, wH, wW);
   const bodyMat = whiteBoxes
     ? new THREE.MeshBasicMaterial({
         color: 0xffffff,
+        transparent: faded,
+        opacity,
+        depthWrite: !faded,
         toneMapped: false,
         polygonOffset: true,
         polygonOffsetFactor: 1,
@@ -57,6 +62,9 @@ export function createPlacedBoxNode(
       })
     : new THREE.MeshStandardMaterial({
         color: resolveBoxDisplayColor(boxType.color, typeIndex, monochrome),
+        transparent: faded,
+        opacity,
+        depthWrite: !faded,
         roughness: 0.72,
         metalness: 0.04,
         emissive: selected ? 0xffffff : 0x000000,
@@ -67,7 +75,7 @@ export function createPlacedBoxNode(
       });
 
   const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
-  bodyMesh.castShadow = !whiteBoxes;
+  bodyMesh.castShadow = !whiteBoxes && !faded;
   bodyMesh.receiveShadow = !whiteBoxes;
   bodyMesh.layers.enable(BOX_LAYER);
   bodyMesh.userData.placedBoxId = box.id;
@@ -82,11 +90,13 @@ export function createPlacedBoxNode(
     ? Math.max(outlineThickness + 1.5, 3)
     : outlineThickness;
   const edgeColor = selected ? theme.selectedEdge : theme.boxEdge;
+  const edgeOpacity = faded && !selected ? 0.5 : 1;
   const edgeMat = createEdgeLineMaterial(
     edgeColor,
     Math.max(1, edgeWidth),
     width,
     height,
+    edgeOpacity,
   );
   const edgeLines = new LineSegments2(lineGeo, edgeMat);
   edgeLines.visible = selected || outlineThickness > 0;

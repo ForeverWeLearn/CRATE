@@ -6,6 +6,7 @@ interface TooltipProps {
   content?: string;
   delay?: number;
   side?: "top" | "bottom" | "left" | "right";
+  className?: string;
   children: React.ReactElement;
 }
 
@@ -13,6 +14,7 @@ export function Tooltip({
   content,
   delay = 300,
   side = "bottom",
+  className = "",
   children,
 }: TooltipProps) {
   const [visible, setVisible] = useState(false);
@@ -81,7 +83,7 @@ export function Tooltip({
     <span
       ref={wrapRef}
       role="tooltip"
-      className="flex"
+      className={`flex ${className}`.trim()}
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
       onMouseDown={handleLeave}

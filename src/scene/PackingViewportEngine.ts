@@ -176,9 +176,16 @@ export class PackingViewportEngine {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
 
-    for (const pb of next.placedBoxes) {
+    const { viewLayer } = next;
+    const visibleBoxes =
+      viewLayer === null
+        ? next.placedBoxes
+        : next.placedBoxes.filter((pb) => pb.layer <= viewLayer);
+
+    for (const pb of visibleBoxes) {
       const bt = next.boxTypesMap.get(pb.typeId);
       if (!bt) continue;
+      const faded = viewLayer !== null && pb.layer < viewLayer;
       const node = createPlacedBoxNode(
         pb,
         bt,
@@ -188,6 +195,7 @@ export class PackingViewportEngine {
         next.preferences.whiteBoxes,
         next.preferences.outlineThickness,
         pb.id === next.selectedBoxId,
+        faded,
         this.themeTokens,
         w,
         h,
