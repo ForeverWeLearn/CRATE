@@ -1,3 +1,3 @@
-![CRATE](assets/imgs/CRATE.webp)
+![CRATE](assets/imgs/CRATE-2.webp)
 
 <p align="center">Basically vibe coded</p>
