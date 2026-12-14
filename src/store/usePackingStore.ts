@@ -89,6 +89,7 @@ export interface PackingStoreState {
   toggleShowCrate: () => void;
   toggleMonochrome: () => void;
   toggleWhiteBoxes: () => void;
+  toggleFadeLowerLayers: () => void;
   setOutlineThickness: (val: number) => void;
   toggleTheme: () => void;
   setTheme: (theme: ThemeMode) => void;
@@ -517,6 +518,13 @@ export const usePackingStore = create<PackingStoreState>()(
             },
           };
         }),
+      toggleFadeLowerLayers: () =>
+        set((s) => ({
+          preferences: {
+            ...s.preferences,
+            fadeLowerLayers: !s.preferences.fadeLowerLayers,
+          },
+        })),
       setOutlineThickness: (val) =>
         set((s) => ({
           preferences: {

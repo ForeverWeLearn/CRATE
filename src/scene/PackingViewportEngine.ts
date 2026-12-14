@@ -185,7 +185,10 @@ export class PackingViewportEngine {
     for (const pb of visibleBoxes) {
       const bt = next.boxTypesMap.get(pb.typeId);
       if (!bt) continue;
-      const faded = viewLayer !== null && pb.layer < viewLayer;
+      const faded =
+        next.preferences.fadeLowerLayers &&
+        viewLayer !== null &&
+        pb.layer < viewLayer;
       const node = createPlacedBoxNode(
         pb,
         bt,

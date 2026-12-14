@@ -47,7 +47,7 @@ export function createPlacedBoxNode(
     (box.z + eff.w / 2 - crate.w / 2) * MM_TO_WORLD,
   );
 
-  const opacity = faded ? 0.5 : 1;
+  const opacity = faded ? 0.2 : 1;
   const bodyGeo = new THREE.BoxGeometry(wL, wH, wW);
   const bodyMat = whiteBoxes
     ? new THREE.MeshBasicMaterial({

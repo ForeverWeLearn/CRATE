@@ -8,6 +8,7 @@ export function LeftSidebar() {
   const layerCount = usePackingStore((s) => s.layerCount);
   const activeLayer = usePackingStore((s) => s.activeLayer);
   const viewLayer = usePackingStore((s) => s.viewLayer);
+  const fadeLowerLayers = usePackingStore((s) => s.preferences.fadeLowerLayers);
   const placedBoxes = usePackingStore((s) => s.placedBoxes);
   const addLayer = usePackingStore((s) => s.addLayer);
   const setActiveLayer = usePackingStore((s) => s.setActiveLayer);
@@ -47,7 +48,8 @@ export function LeftSidebar() {
           {layers.map((layer) => {
             const isActive = activeLayer === layer;
             const isViewTarget = viewLayer === layer;
-            const isFaded = viewLayer !== null && layer < viewLayer;
+            const isFaded =
+              fadeLowerLayers && viewLayer !== null && layer < viewLayer;
             const isHidden = viewLayer !== null && layer > viewLayer;
             const boxCount = countByLayer.get(layer) ?? 0;
 

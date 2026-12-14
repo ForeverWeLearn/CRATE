@@ -133,6 +133,7 @@ export const DEFAULT_PREFERENCES: WorkspacePreferences = {
   showCrate: true,
   monochrome: false,
   whiteBoxes: false,
+  fadeLowerLayers: true,
   outlineThickness: 2,
   theme: "light",
 };

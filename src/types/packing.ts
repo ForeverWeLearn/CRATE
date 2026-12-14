@@ -45,6 +45,7 @@ export interface WorkspacePreferences {
   showCrate: boolean;
   monochrome: boolean;
   whiteBoxes: boolean;
+  fadeLowerLayers: boolean;
   outlineThickness: number;
   theme: ThemeMode;
 }

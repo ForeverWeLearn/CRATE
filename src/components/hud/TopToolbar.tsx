@@ -1,6 +1,7 @@
 import {
   Box,
   Boxes,
+  Layers,
   Magnet,
   Moon,
   PanelRightClose,
@@ -45,6 +46,7 @@ export function TopToolbar() {
   const toggleShowCrate = usePackingStore((s) => s.toggleShowCrate);
   const _toggleMonochrome = usePackingStore((s) => s.toggleMonochrome);
   const toggleWhiteBoxes = usePackingStore((s) => s.toggleWhiteBoxes);
+  const toggleFadeLowerLayers = usePackingStore((s) => s.toggleFadeLowerLayers);
   const setOutlineThickness = usePackingStore((s) => s.setOutlineThickness);
   const toggleTheme = usePackingStore((s) => s.toggleTheme);
   const toggleSidebar = usePackingStore((s) => s.toggleSidebar);
@@ -131,6 +133,13 @@ export function TopToolbar() {
             active={!preferences.whiteBoxes}
           />
         </Tooltip>
+
+        <Button
+          icon={<Layers size={16} />}
+          onClick={toggleFadeLowerLayers}
+          active={preferences.fadeLowerLayers}
+          tooltip="FADE LOWER LAYERS"
+        />
 
         <div className="ui-divider-v" />
 
