@@ -97,11 +97,17 @@ export function PackingCanvas() {
 
   useEffect(() => {
     if (!isDraggingNew) {
+      engineRef.current?.setExternalDragging(false);
       engineRef.current?.clearExternalDrag();
       return;
     }
 
+    engineRef.current?.setExternalDragging(true);
     document.body.style.cursor = "grabbing";
+
+    let rightDown = false;
+    let leftSeen = false;
+    let finished = false;
 
     const initial = usePackingStore.getState().activeDrag;
     if (initial) {
@@ -113,34 +119,31 @@ export function PackingCanvas() {
       );
     }
 
-    const onMove = (e: PointerEvent) => {
+    const syncExternalGhost = (clientX: number, clientY: number) => {
       const drag = usePackingStore.getState().activeDrag;
       if (!drag) return;
-      drag.clientX = e.clientX;
-      drag.clientY = e.clientY;
+      drag.clientX = clientX;
+      drag.clientY = clientY;
       if (badgeRef.current) {
-        badgeRef.current.style.left = `${e.clientX + 14}px`;
-        badgeRef.current.style.top = `${e.clientY + 14}px`;
+        badgeRef.current.style.left = `${clientX + 14}px`;
+        badgeRef.current.style.top = `${clientY + 14}px`;
       }
       engineRef.current?.updateExternalDrag(
         drag.typeId,
         drag.rotated,
-        e.clientX,
-        e.clientY,
+        clientX,
+        clientY,
       );
     };
 
-    const onMouseDown = (e: MouseEvent) => {
-      if (e.button === 2) {
-        e.preventDefault();
-        rotateActiveDrag();
-      }
+    const triggerRotate = (clientX: number, clientY: number) => {
+      rotateActiveDrag();
+      syncExternalGhost(clientX, clientY);
     };
 
-    const onContext = (e: MouseEvent) => e.preventDefault();
-
-    const onUp = (e: PointerEvent) => {
-      if (e.button !== 0) return;
+    const finishDrag = () => {
+      if (finished) return;
+      finished = true;
       const drag = usePackingStore.getState().activeDrag;
       const result = engineRef.current?.getLastExternalResult();
       if (drag && result?.valid) {
@@ -150,17 +153,79 @@ export function PackingCanvas() {
       setActiveDrag(null);
     };
 
+    const onMove = (e: PointerEvent) => {
+      if ((e.buttons & 1) !== 0) {
+        leftSeen = true;
+      } else if (leftSeen) {
+        syncExternalGhost(e.clientX, e.clientY);
+        finishDrag();
+        return;
+      }
+
+      const rightPressed = (e.buttons & 2) !== 0;
+      if (rightPressed && !rightDown) {
+        rightDown = true;
+        triggerRotate(e.clientX, e.clientY);
+        return;
+      }
+      if (!rightPressed) {
+        rightDown = false;
+      }
+
+      syncExternalGhost(e.clientX, e.clientY);
+    };
+
+    const onMouseDown = (e: MouseEvent) => {
+      if (e.button === 2) {
+        e.preventDefault();
+        if (!rightDown) {
+          rightDown = true;
+          triggerRotate(e.clientX, e.clientY);
+        }
+      }
+    };
+
+    const onMouseUp = (e: MouseEvent) => {
+      if (e.button === 2) {
+        rightDown = false;
+      } else if (e.button === 0 && !finished) {
+        syncExternalGhost(e.clientX, e.clientY);
+        finishDrag();
+      }
+    };
+
+    const onContext = (e: MouseEvent) => e.preventDefault();
+
+    const onUp = (e: PointerEvent) => {
+      if (finished) return;
+      if (e.button !== 0 && !(leftSeen && (e.buttons & 1) === 0)) return;
+      syncExternalGhost(e.clientX, e.clientY);
+      finishDrag();
+    };
+
+    const onCancel = () => {
+      if (finished) return;
+      finished = true;
+      engineRef.current?.clearExternalDrag();
+      setActiveDrag(null);
+    };
+
     window.addEventListener("pointermove", onMove);
     window.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("mouseup", onMouseUp);
     window.addEventListener("contextmenu", onContext);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
 
     return () => {
       document.body.style.cursor = "";
+      engineRef.current?.setExternalDragging(false);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("mouseup", onMouseUp);
       window.removeEventListener("contextmenu", onContext);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
     };
   }, [isDraggingNew, placeNewBox, rotateActiveDrag, setActiveDrag]);
 

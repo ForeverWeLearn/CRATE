@@ -80,6 +80,9 @@ export class ViewportInteractionController {
     grabOffsetMm: { dx: number; dz: number };
     lastResult: PlacementResult | null;
   } | null = null;
+  private bodyDragRightDown = false;
+  private bodyDragLeftSeen = false;
+  private externalDragging = false;
 
   private rightDownPos: { x: number; y: number } | null = null;
   private clickCandidate: {
@@ -112,6 +115,9 @@ export class ViewportInteractionController {
     dom.addEventListener("pointerdown", this.onPointerDown);
     window.addEventListener("pointermove", this.onPointerMove);
     window.addEventListener("pointerup", this.onPointerUp);
+    window.addEventListener("mousedown", this.onWindowMouseDown);
+    window.addEventListener("mouseup", this.onWindowMouseUp);
+    window.addEventListener("contextmenu", this.onWindowContextMenu);
   }
 
   public updateContext(
@@ -130,16 +136,101 @@ export class ViewportInteractionController {
     return Boolean(this.bodyDrag?.active);
   }
 
+  public getBodyDragBoxId(): string | null {
+    return this.bodyDrag?.active ? this.bodyDrag.boxId : null;
+  }
+
+  public setExternalDragging(active: boolean) {
+    this.externalDragging = active;
+    if (active) {
+      this.rightDownPos = null;
+      this.clickCandidate = null;
+      this.cameraRig.controls.enabled = false;
+    } else if (!this.bodyDrag && !this.gizmoDrag) {
+      this.cameraRig.controls.enabled = true;
+    }
+  }
+
   private onContextMenu = (e: MouseEvent) => e.preventDefault();
 
+  private onWindowContextMenu = (e: MouseEvent) => {
+    if (this.bodyDrag || this.gizmoDrag) {
+      e.preventDefault();
+    }
+  };
+
+  private activateBodyDrag() {
+    if (!this.bodyDrag || this.bodyDrag.active) return;
+    this.bodyDrag.active = true;
+    this.gizmo.detach();
+    const node = this.boxNodes.get(this.bodyDrag.boxId);
+    if (node) node.group.visible = false;
+  }
+
+  private rotateBodyDrag(clientX: number, clientY: number) {
+    if (!this.bodyDrag) return;
+    this.activateBodyDrag();
+    this.bodyDrag.rotated = !this.bodyDrag.rotated;
+    const { dx, dz } = this.bodyDrag.grabOffsetMm;
+    this.bodyDrag.grabOffsetMm = { dx: dz, dz: dx };
+    this.updateBodyDrag(clientX, clientY);
+  }
+
+  private finishBodyDrag(clientX: number, clientY: number) {
+    if (!this.bodyDrag) return;
+    const drag = this.bodyDrag;
+    this.bodyDrag = null;
+    this.bodyDragRightDown = false;
+    this.bodyDragLeftSeen = false;
+    this.cameraRig.controls.enabled = !this.externalDragging;
+    this.setDragCursor(false);
+    this.ghost.hide();
+    const node = this.boxNodes.get(drag.boxId);
+    if (node) node.group.visible = true;
+    if (drag.active && drag.lastResult?.valid) {
+      this.callbacks.onCommitMove(
+        drag.boxId,
+        drag.lastResult.x,
+        drag.lastResult.y,
+        drag.lastResult.z,
+        drag.rotated,
+      );
+    } else if (this.state?.selectedBoxId && node) {
+      this.gizmo.attachTo(node.group.position);
+    }
+    this.updateHoverCursor(clientX, clientY);
+    this.requestRender();
+  }
+
+  private onWindowMouseDown = (e: MouseEvent) => {
+    if (this.externalDragging || !this.state) return;
+    if (e.button === 2 && this.bodyDrag) {
+      e.preventDefault();
+      if (!this.bodyDragRightDown) {
+        this.bodyDragRightDown = true;
+        this.rotateBodyDrag(e.clientX, e.clientY);
+      }
+    }
+  };
+
+  private onWindowMouseUp = (e: MouseEvent) => {
+    if (e.button === 2) {
+      this.bodyDragRightDown = false;
+    } else if (e.button === 0 && this.bodyDrag) {
+      this.finishBodyDrag(e.clientX, e.clientY);
+    }
+  };
+
   private onPointerDown = (e: PointerEvent) => {
-    if (!this.state) return;
+    if (this.externalDragging || !this.state) return;
     toNdc(e.clientX, e.clientY, this.dom.getBoundingClientRect(), this.ndc);
 
     if (e.button === 2) {
-      if (this.bodyDrag?.active) {
-        this.bodyDrag.rotated = !this.bodyDrag.rotated;
-        this.updateBodyDrag(e.clientX, e.clientY);
+      if (this.bodyDrag) {
+        if (!this.bodyDragRightDown) {
+          this.bodyDragRightDown = true;
+          this.rotateBodyDrag(e.clientX, e.clientY);
+        }
         return;
       }
       this.rightDownPos = { x: e.clientX, y: e.clientY };
@@ -207,6 +298,8 @@ export class ViewportInteractionController {
     const hitZMm = hits[0].point.z / MM_TO_WORLD + this.state.crate.w / 2;
     this.cameraRig.controls.enabled = false;
     this.setDragCursor(true);
+    this.bodyDragRightDown = false;
+    this.bodyDragLeftSeen = false;
     this.bodyDrag = {
       boxId,
       startX: clientX,
@@ -220,7 +313,7 @@ export class ViewportInteractionController {
   }
 
   private onPointerMove = (e: PointerEvent) => {
-    if (!this.state) return;
+    if (this.externalDragging || !this.state) return;
     toNdc(e.clientX, e.clientY, this.dom.getBoundingClientRect(), this.ndc);
 
     if (this.gizmoDrag) {
@@ -229,6 +322,23 @@ export class ViewportInteractionController {
     }
 
     if (this.bodyDrag) {
+      if ((e.buttons & 1) !== 0) {
+        this.bodyDragLeftSeen = true;
+      } else if (this.bodyDragLeftSeen) {
+        this.finishBodyDrag(e.clientX, e.clientY);
+        return;
+      }
+
+      const rightPressed = (e.buttons & 2) !== 0;
+      if (rightPressed && !this.bodyDragRightDown) {
+        this.bodyDragRightDown = true;
+        this.rotateBodyDrag(e.clientX, e.clientY);
+        return;
+      }
+      if (!rightPressed) {
+        this.bodyDragRightDown = false;
+      }
+
       if (!this.bodyDrag.active) {
         if (
           Math.hypot(
@@ -238,10 +348,7 @@ export class ViewportInteractionController {
         ) {
           return;
         }
-        this.bodyDrag.active = true;
-        this.gizmo.detach();
-        const node = this.boxNodes.get(this.bodyDrag.boxId);
-        if (node) node.group.visible = false;
+        this.activateBodyDrag();
       }
       this.updateBodyDrag(e.clientX, e.clientY);
       return;
@@ -389,6 +496,7 @@ export class ViewportInteractionController {
   }
 
   private onPointerUp = (e: PointerEvent) => {
+    if (this.externalDragging) return;
     if (this.gizmoDrag) {
       const { boxId, currentPos } = this.gizmoDrag;
       this.gizmoDrag = null;
@@ -405,26 +513,7 @@ export class ViewportInteractionController {
     }
 
     if (this.bodyDrag) {
-      const drag = this.bodyDrag;
-      this.bodyDrag = null;
-      this.cameraRig.controls.enabled = true;
-      this.setDragCursor(false);
-      this.ghost.hide();
-      const node = this.boxNodes.get(drag.boxId);
-      if (node) node.group.visible = true;
-      if (drag.active && drag.lastResult?.valid) {
-        this.callbacks.onCommitMove(
-          drag.boxId,
-          drag.lastResult.x,
-          drag.lastResult.y,
-          drag.lastResult.z,
-          drag.rotated,
-        );
-      } else if (this.state?.selectedBoxId && node) {
-        this.gizmo.attachTo(node.group.position);
-      }
-      this.updateHoverCursor(e.clientX, e.clientY);
-      this.requestRender();
+      this.finishBodyDrag(e.clientX, e.clientY);
       return;
     }
 
@@ -464,5 +553,8 @@ export class ViewportInteractionController {
     this.dom.removeEventListener("pointerdown", this.onPointerDown);
     window.removeEventListener("pointermove", this.onPointerMove);
     window.removeEventListener("pointerup", this.onPointerUp);
+    window.removeEventListener("mousedown", this.onWindowMouseDown);
+    window.removeEventListener("mouseup", this.onWindowMouseUp);
+    window.removeEventListener("contextmenu", this.onWindowContextMenu);
   }
 }

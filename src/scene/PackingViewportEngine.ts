@@ -177,6 +177,7 @@ export class PackingViewportEngine {
     const h = Math.max(1, this.container.clientHeight);
 
     const { viewLayer } = next;
+    const draggedBoxId = this.interaction.getBodyDragBoxId();
     const visibleBoxes =
       viewLayer === null
         ? next.placedBoxes
@@ -203,6 +204,7 @@ export class PackingViewportEngine {
         w,
         h,
       );
+      if (pb.id === draggedBoxId) node.group.visible = false;
       this.scene.add(node.group);
       this.boxNodes.set(pb.id, node);
       this.boxMeshes.push(node.bodyMesh);
@@ -288,6 +290,10 @@ export class PackingViewportEngine {
     this.externalGhostResult = res;
     this.requestRender();
     return res;
+  }
+
+  public setExternalDragging(active: boolean) {
+    this.interaction.setExternalDragging(active);
   }
 
   public clearExternalDrag() {
