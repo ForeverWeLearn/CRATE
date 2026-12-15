@@ -70,7 +70,7 @@ export function TopToolbar() {
         />
       </div>
 
-      <div className="bg-surface p-sm gap-xs flex items-center overflow-x-scroll border">
+      <div className="bg-surface p-sm gap-xs hide-scrollbar flex items-center overflow-x-auto border">
         <Button
           icon={<Magnet size={16} />}
           active={preferences.snapSurface}
