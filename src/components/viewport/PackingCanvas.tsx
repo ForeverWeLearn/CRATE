@@ -17,6 +17,8 @@ export function PackingCanvas() {
   const activeDrag = usePackingStore((s) => s.activeDrag);
   const preferences = usePackingStore((s) => s.preferences);
   const cameraPresetTrigger = usePackingStore((s) => s.cameraPresetTrigger);
+  const captureTrigger = usePackingStore((s) => s.captureTrigger);
+  const lastCaptureTriggerRef = useRef(captureTrigger);
   const layerCount = usePackingStore((s) => s.layerCount);
   const viewLayer = usePackingStore((s) => s.viewLayer);
 
@@ -92,6 +94,25 @@ export function PackingCanvas() {
     preferences,
     cameraPresetTrigger,
   ]);
+
+  useEffect(() => {
+    if (captureTrigger === lastCaptureTriggerRef.current) return;
+    lastCaptureTriggerRef.current = captureTrigger;
+
+    const filename =
+      viewLayer !== null ? `LAYER ${viewLayer}.png` : "OVERVIEW.png";
+    void engineRef.current?.captureCratePng(100).then((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  }, [captureTrigger, viewLayer]);
 
   const isDraggingNew = activeDrag?.mode === "new";
 

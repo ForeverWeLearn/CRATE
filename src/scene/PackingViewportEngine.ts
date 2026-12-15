@@ -13,6 +13,7 @@ import { AxisGizmo, CrateVisuals } from "./CrateAndGizmo";
 import {
   detectSoftwareWebGL,
   getSceneTheme,
+  MM_TO_WORLD,
   resolveBoxDisplayColor,
   type SceneThemeTokens,
   setupStudioEnvironment,
@@ -304,6 +305,88 @@ export class PackingViewportEngine {
 
   public getLastExternalResult(): PlacementResult | null {
     return this.externalGhostResult;
+  }
+
+  public captureCratePng(paddingCssPx = 100): Promise<Blob | null> {
+    if (this.disposed || !this.state) return Promise.resolve(null);
+
+    const canvas = this.renderer.domElement;
+    const width = canvas.width;
+    const height = canvas.height;
+    if (width <= 0 || height <= 0) return Promise.resolve(null);
+
+    const camera = this.cameraRig.activeCamera;
+    camera.updateMatrixWorld();
+    if (
+      camera instanceof THREE.PerspectiveCamera ||
+      camera instanceof THREE.OrthographicCamera
+    ) {
+      camera.updateProjectionMatrix();
+    }
+
+    const halfL = (this.state.crate.l * MM_TO_WORLD) / 2;
+    const h = this.state.crate.h * MM_TO_WORLD;
+    const halfW = (this.state.crate.w * MM_TO_WORLD) / 2;
+
+    let minX = Number.POSITIVE_INFINITY;
+    let minY = Number.POSITIVE_INFINITY;
+    let maxX = Number.NEGATIVE_INFINITY;
+    let maxY = Number.NEGATIVE_INFINITY;
+
+    const pt = new THREE.Vector3();
+    for (const x of [-halfL, halfL]) {
+      for (const y of [0, h]) {
+        for (const z of [-halfW, halfW]) {
+          pt.set(x, y, z).project(camera);
+          const px = (pt.x + 1) * 0.5 * width;
+          const py = (1 - pt.y) * 0.5 * height;
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+        }
+      }
+    }
+
+    const pad = paddingCssPx * this.renderer.getPixelRatio();
+    let sx = Math.max(0, Math.floor(minX - pad));
+    let sy = Math.max(0, Math.floor(minY - pad));
+    let ex = Math.min(width, Math.ceil(maxX + pad));
+    let ey = Math.min(height, Math.ceil(maxY + pad));
+
+    if (ex <= sx || ey <= sy) {
+      sx = 0;
+      sy = 0;
+      ex = width;
+      ey = height;
+    }
+
+    const sw = ex - sx;
+    const sh = ey - sy;
+
+    const prevGizmoVisible = this.gizmo.group.visible;
+    const prevGhostVisible = this.ghost.group.visible;
+    this.gizmo.group.visible = false;
+    this.ghost.group.visible = false;
+
+    this.renderer.render(this.scene, camera);
+
+    this.gizmo.group.visible = prevGizmoVisible;
+    this.ghost.group.visible = prevGhostVisible;
+    if (prevGizmoVisible || prevGhostVisible) {
+      this.requestRender();
+    }
+
+    const out = document.createElement("canvas");
+    out.width = sw;
+    out.height = sh;
+    const ctx = out.getContext("2d");
+    if (!ctx) return Promise.resolve(null);
+    ctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+    return new Promise((resolve) => {
+      out.toBlob((blob) => resolve(blob), "image/png");
+    });
   }
 
   private onResize = () => {

@@ -1,6 +1,7 @@
 import {
   Box,
   Boxes,
+  Camera,
   Layers,
   Magnet,
   Moon,
@@ -42,6 +43,7 @@ export function TopToolbar() {
   const toggleSnapSurface = usePackingStore((s) => s.toggleSnapSurface);
   const setProjection = usePackingStore((s) => s.setProjection);
   const triggerViewPreset = usePackingStore((s) => s.triggerViewPreset);
+  const triggerCapture = usePackingStore((s) => s.triggerCapture);
   const _toggleShowPlane = usePackingStore((s) => s.toggleShowPlane);
   const toggleShowCrate = usePackingStore((s) => s.toggleShowCrate);
   const _toggleMonochrome = usePackingStore((s) => s.toggleMonochrome);
@@ -152,6 +154,14 @@ export function TopToolbar() {
           tooltip="BOX OUTLINE THICKNESS"
           className="w-24"
           onChange={setOutlineThickness}
+        />
+
+        <div className="ui-divider-v" />
+
+        <Button
+          icon={<Camera size={16} />}
+          tooltip="CAPTURE VIEWPORT"
+          onClick={triggerCapture}
         />
       </div>
 

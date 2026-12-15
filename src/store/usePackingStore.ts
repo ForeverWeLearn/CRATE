@@ -42,6 +42,7 @@ export interface PackingStoreState {
   activeDrag: ActiveDragState | null;
   sidebarOpen: boolean;
   cameraPresetTrigger: number;
+  captureTrigger: number;
   layerCount: number;
   activeLayer: number;
   viewLayer: number | null;
@@ -86,6 +87,7 @@ export interface PackingStoreState {
   toggleSnapSurface: () => void;
   setProjection: (mode: ProjectionMode) => void;
   triggerViewPreset: (preset: ViewPreset) => void;
+  triggerCapture: () => void;
   toggleShowPlane: () => void;
   toggleShowCrate: () => void;
   toggleMonochrome: () => void;
@@ -205,6 +207,7 @@ export const usePackingStore = create<PackingStoreState>()(
       activeDrag: null,
       sidebarOpen: true,
       cameraPresetTrigger: 0,
+      captureTrigger: 0,
       layerCount: 1,
       activeLayer: 1,
       viewLayer: null,
@@ -492,6 +495,8 @@ export const usePackingStore = create<PackingStoreState>()(
           preferences: { ...s.preferences, viewPreset },
           cameraPresetTrigger: s.cameraPresetTrigger + 1,
         })),
+      triggerCapture: () =>
+        set((s) => ({ captureTrigger: s.captureTrigger + 1 })),
       toggleShowPlane: () =>
         set((s) => ({
           preferences: {
