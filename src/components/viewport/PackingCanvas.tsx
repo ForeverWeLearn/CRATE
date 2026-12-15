@@ -26,7 +26,7 @@ export function PackingCanvas() {
   const placeNewBox = usePackingStore((s) => s.placeNewBox);
   const _commitPlacedBoxMove = usePackingStore((s) => s.commitPlacedBoxMove);
   const rotateSelectedBox = usePackingStore((s) => s.rotateSelectedBox);
-  const removePlacedBox = usePackingStore((s) => s.removePlacedBox);
+  const unpackPlacedBox = usePackingStore((s) => s.unpackPlacedBox);
   const setBoxLayer = usePackingStore((s) => s.setBoxLayer);
 
   const boxTypesMap = useMemo(
@@ -291,15 +291,15 @@ export function PackingCanvas() {
           <div className="ui-divider-v" />
           <Button
             icon={<Rotate3d size={16} />}
-            tooltip="ROTATE 90° (R / RIGHT CLICK)"
+            tooltip="ROTATE 90° [R / RIGHT CLICK]"
             tooltipSide="top"
             onClick={() => rotateSelectedBox(selectedBox.id)}
           />
           <Button
             icon={<Trash2 size={16} />}
-            tooltip="REMOVE BOX (DEL)"
+            tooltip="UNPACK BOX [DEL]"
             tooltipSide="top"
-            onClick={() => removePlacedBox(selectedBox.id)}
+            onClick={() => unpackPlacedBox(selectedBox.id)}
           />
         </div>
       )}

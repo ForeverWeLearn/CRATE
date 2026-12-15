@@ -20,6 +20,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
   const setBoxQuantity = usePackingStore((s) => s.setBoxQuantity);
   const setActiveDrag = usePackingStore((s) => s.setActiveDrag);
   const resetWorkspace = usePackingStore((s) => s.resetWorkspace);
+  const unpackAllBoxes = usePackingStore((s) => s.unpackAllBoxes);
 
   const placedCountByType = useMemo(() => {
     const counts = new Map<string, number>();
@@ -178,7 +179,14 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
 
       <div className="ui-divider-h" />
 
-      <div className="p-md">
+      <div className="p-md gap-xs grid lg:grid-cols-2">
+        <Button
+          label="CLEAR"
+          tooltip="UNPACK ALL BOXES"
+          tooltipSide="top"
+          className="w-full"
+          onClick={unpackAllBoxes}
+        />
         <Button
           label="RESET"
           tooltip="RESET WORKSPACE TO DEFAULTS"

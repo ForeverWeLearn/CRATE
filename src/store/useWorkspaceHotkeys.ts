@@ -41,7 +41,7 @@ export function useWorkspaceHotkeys() {
         store.selectedBoxId
       ) {
         e.preventDefault();
-        store.removePlacedBox(store.selectedBoxId);
+        store.unpackPlacedBox(store.selectedBoxId);
         return;
       }
 

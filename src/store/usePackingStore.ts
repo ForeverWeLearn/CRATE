@@ -58,6 +58,7 @@ export interface PackingStoreState {
   undo: () => void;
   redo: () => void;
   resetWorkspace: () => void;
+  unpackAllBoxes: () => void;
   updateCrateDim: (axis: keyof CrateDimensions, value: number) => void;
   addBoxType: (input: Omit<BoxType, "id" | "color">) => void;
   importBoxTypesCsv: (rows: Array<Omit<BoxType, "id" | "color">>) => void;
@@ -79,7 +80,7 @@ export interface PackingStoreState {
     rotated?: boolean,
   ) => void;
   rotateSelectedBox: (boxId?: string) => boolean;
-  removePlacedBox: (boxId: string) => void;
+  unpackPlacedBox: (boxId: string) => void;
 
   setSnapGrid: (val: SnapGridValue) => void;
   toggleSnapSurface: () => void;
@@ -348,6 +349,15 @@ export const usePackingStore = create<PackingStoreState>()(
           };
         }),
 
+      unpackAllBoxes: () =>
+        set((s) => ({
+          ...commit(s, (prev) => ({
+            ...prev,
+            placedBoxes: [],
+          })),
+          selectedBoxId: null,
+        })),
+
       updateCrateDim: (axis, value) =>
         set((s) => commit(s, (prev) => applyCrateResize(prev, axis, value))),
 
@@ -453,7 +463,7 @@ export const usePackingStore = create<PackingStoreState>()(
         return ok;
       },
 
-      removePlacedBox: (boxId) =>
+      unpackPlacedBox: (boxId) =>
         set((s) => ({
           ...commit(s, (prev) =>
             prev.placedBoxes.some((b) => b.id === boxId)
