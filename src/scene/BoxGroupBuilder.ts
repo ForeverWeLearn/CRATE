@@ -90,7 +90,7 @@ export function createPlacedBoxNode(
     ? Math.max(outlineThickness + 1.5, 3)
     : outlineThickness;
   const edgeColor = selected ? theme.selectedEdge : theme.boxEdge;
-  const edgeOpacity = faded && !selected ? 0.2 : 1;
+  const edgeOpacity = faded && !selected ? 0.06 : 1;
   const edgeMat = createEdgeLineMaterial(
     edgeColor,
     Math.max(1, edgeWidth),

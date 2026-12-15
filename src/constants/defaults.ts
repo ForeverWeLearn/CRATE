@@ -134,6 +134,6 @@ export const DEFAULT_PREFERENCES: WorkspacePreferences = {
   monochrome: false,
   whiteBoxes: false,
   fadeLowerLayers: true,
-  outlineThickness: 2,
+  outlineThickness: 1,
   theme: "light",
 };
