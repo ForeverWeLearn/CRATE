@@ -151,7 +151,7 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
 
       <div className="p-md gap-xs grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-2">
         {boxTypes.length === 0 ? (
-          <div className="text-muted m-auto">NO BOX</div>
+          <div className="text-muted col-span-full m-auto">NO BOX</div>
         ) : (
           boxTypes.map((bt) => (
             <BoxTypeItem

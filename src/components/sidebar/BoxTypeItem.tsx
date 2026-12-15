@@ -56,7 +56,7 @@ export function BoxTypeItem({
   return (
     <div
       onPointerDown={handleCardPointerDown}
-      className={`p-sm flex flex-col items-center border ${
+      className={`p-sm flex h-fit flex-col items-center border ${
         remaining > 0
           ? "cursor-pointer"
           : "cursor-not-allowed border-transparent opacity-65 grayscale-100"
