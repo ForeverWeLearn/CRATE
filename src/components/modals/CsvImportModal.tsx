@@ -34,7 +34,7 @@ export function CsvImportModal({ open, onClose }: CsvImportModalProps) {
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <div className="gap-sm flex flex-col">
           <label htmlFor="csv-rows" className="ui-label">
-            BOX QUANTITY L W H [SPACE or COMMAS]
+            BOX QUANTITY L W H
           </label>
           <textarea
             id="csv-rows"
