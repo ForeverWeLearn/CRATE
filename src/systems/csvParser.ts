@@ -25,10 +25,11 @@ export function parseBoxCsv(raw: string): CsvParseResult {
   const errors: string[] = [];
 
   lines.forEach((line, index) => {
-    let parts = line.split(",").map((p) => p.trim());
-    if (parts.length === 1) {
-      parts = line.split(" ").map((p) => p.trim());
-    }
+    const parts = line
+      .replace(/^[^\p{L}\p{N}.-]+|[^\p{L}\p{N}.-]+$/gu, "")
+      .split(/[^\p{L}\p{N}.-]+/u)
+      .filter((p) => p.length > 0);
+
     if (parts.length !== 5) {
       errors.push(
         `ROW ${index + 1}: EXPECTED 5 COLUMNS (BOX_TYPE, QTY, L, W, H)`,
