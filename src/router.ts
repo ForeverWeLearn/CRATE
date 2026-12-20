@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 
 export type AppRoute = { page: "home" } | { page: "workspace"; id: string };
 
-const ROUTE_CHANGE_EVENT = "crate:routechange";
-
-export function parseRoute(pathname: string): AppRoute {
-  const clean = pathname.replace(/\/+$/, "") || "/";
+export function parseRoute(hash: string): AppRoute {
+  const raw = hash.startsWith("#") ? hash.slice(1) : hash;
+  const withLeadingSlash = raw.startsWith("/") ? raw : `/${raw}`;
+  const clean = withLeadingSlash.replace(/\/+$/, "") || "/";
   if (clean === "/") {
     return { page: "home" };
   }
@@ -20,33 +20,27 @@ export function workspacePath(id: string): string {
   return `/workspace/${encodeURIComponent(id)}`;
 }
 
-export function navigate(path: string, replace = false): void {
+export function navigate(path: string): void {
   if (typeof window === "undefined") return;
-  if (window.location.pathname === path) return;
-  if (replace) {
-    window.history.replaceState(null, "", path);
-  } else {
-    window.history.pushState(null, "", path);
-  }
-  window.dispatchEvent(new Event(ROUTE_CHANGE_EVENT));
+  const targetHash = `#${path.startsWith("/") ? path : `/${path}`}`;
+  if (window.location.hash === targetHash) return;
+  window.location.hash = targetHash;
 }
 
 export function useRoute(): AppRoute {
   const [route, setRoute] = useState<AppRoute>(() =>
     typeof window === "undefined"
       ? { page: "home" }
-      : parseRoute(window.location.pathname),
+      : parseRoute(window.location.hash),
   );
 
   useEffect(() => {
     const sync = () => {
-      setRoute(parseRoute(window.location.pathname));
+      setRoute(parseRoute(window.location.hash));
     };
-    window.addEventListener("popstate", sync);
-    window.addEventListener(ROUTE_CHANGE_EVENT, sync);
+    window.addEventListener("hashchange", sync);
     return () => {
-      window.removeEventListener("popstate", sync);
-      window.removeEventListener(ROUTE_CHANGE_EVENT, sync);
+      window.removeEventListener("hashchange", sync);
     };
   }, []);
 
