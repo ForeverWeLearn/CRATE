@@ -1,4 +1,4 @@
-import { ArrowRight, Box, Moon, Plus, Sun, Trash2 } from "lucide-react";
+import { ArrowRight, Moon, Plus, Sun, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "../components/ui/Button";
 import { navigate, workspacePath } from "../router";
@@ -13,9 +13,9 @@ import type { WorkspaceMeta } from "../types/packing";
 
 function formatTimestamp(ts: number): string {
   try {
-    return new Date(ts).toLocaleString(undefined, {
-      month: "short",
+    return new Date(ts).toLocaleString("vi-VN", {
       day: "numeric",
+      month: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
     });
@@ -59,7 +59,7 @@ function WorkspaceCard({
   return (
     <article className="bg-surface p-md gap-md flex flex-col justify-between border">
       <div className="gap-sm flex flex-col">
-        <div className="gap-xs flex items-center justify-between">
+        <div className="flex">
           <input
             type="text"
             value={draftName}
@@ -78,19 +78,18 @@ function WorkspaceCard({
             }}
             className="h-unit text-fg focus:border-border-strong hover:border-border min-w-0 flex-1 border border-transparent px-2 font-bold tracking-wider uppercase outline-none"
           />
-          <span className="text-muted shrink-0">
-            {formatTimestamp(workspace.updatedAt)}
-          </span>
         </div>
 
         <div className="ui-divider-h" />
 
         <div className="text-muted gap-xs flex items-center justify-between">
-          <span>
-            CRATE {workspace.crate.l}×{workspace.crate.w}×{workspace.crate.h} MM
+          <span className="text-muted shrink-0">
+            {formatTimestamp(workspace.updatedAt)}
           </span>
           <span>
-            {workspace.placedCount}/{workspace.totalRequired} BOXES
+            {workspace.placedCount}/{workspace.totalRequired}
+            {" · "}
+            {workspace.crate.l}×{workspace.crate.w}×{workspace.crate.h}
           </span>
         </div>
       </div>
@@ -108,7 +107,7 @@ function WorkspaceCard({
         ) : (
           <Button
             icon={<Trash2 size={15} />}
-            tooltip="DELETE WORKSPACE"
+            tooltip="DELETE"
             onClick={() => onRequestDelete(workspace.id)}
           />
         )}
@@ -116,9 +115,8 @@ function WorkspaceCard({
         <button
           type="button"
           onClick={() => onOpen(workspace.id)}
-          className="ui-btn ui-btn-active gap-xs"
+          className="ui-btn ui-btn-active px-xl"
         >
-          <span>OPEN</span>
           <ArrowRight size={15} />
         </button>
       </div>
@@ -161,11 +159,7 @@ export function HomePage() {
   return (
     <main className="bg-bg p-md gap-md flex h-screen w-screen flex-col overflow-hidden">
       <header className="bg-surface p-sm flex shrink-0 items-center justify-between border">
-        <div className="gap-sm px-sm flex items-center">
-          <Box size={16} />
-          <h1 className="font-bold tracking-wider">CRATE</h1>
-          <span className="text-muted">[{workspaces.length}]</span>
-        </div>
+        <h1 className="px-sm font-bold tracking-wider">CRATE</h1>
 
         <div className="gap-xs flex items-center">
           <button
@@ -187,15 +181,7 @@ export function HomePage() {
       <section className="min-h-0 flex-1 overflow-y-auto">
         {workspaces.length === 0 ? (
           <div className="bg-surface p-lg gap-md flex h-full flex-col items-center justify-center border">
-            <p className="text-muted tracking-wider">NO WORKSPACES SAVED</p>
-            <button
-              type="button"
-              onClick={handleCreate}
-              className="ui-btn ui-btn-active gap-xs"
-            >
-              <Plus size={16} />
-              <span>CREATE WORKSPACE</span>
-            </button>
+            <p className="text-muted tracking-wider">NO WORKSPACES</p>
           </div>
         ) : (
           <div className="gap-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">

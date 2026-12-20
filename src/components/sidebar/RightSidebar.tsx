@@ -188,8 +188,8 @@ export function RightSidebar({ onOpenNewBox, onOpenCsv }: RightSidebarProps) {
           onClick={unpackAllBoxes}
         />
         <Button
-          label="RESET"
-          tooltip="RESET WORKSPACE TO DEFAULTS"
+          label="TEMPLATE"
+          tooltip="RESET WORKSPACE TO TEMPLATE"
           tooltipSide="top"
           className="w-full"
           onClick={resetWorkspace}
