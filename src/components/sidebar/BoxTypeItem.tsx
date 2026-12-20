@@ -59,8 +59,11 @@ export function BoxTypeItem({
       className={`p-sm flex h-fit flex-col items-center border ${
         remaining > 0
           ? "cursor-pointer"
-          : "cursor-not-allowed border-transparent opacity-65 grayscale-100"
+          : "cursor-not-allowed border-transparent"
       }`}
+      // style={{
+      //   backgroundColor: remaining > 0 ? `${boxType.color}22` : "transparent",
+      // }}
     >
       <BoxIsoPreview
         l={boxType.l}
@@ -89,7 +92,11 @@ export function BoxTypeItem({
                 setEditingName(false);
               }
             }}
-            className="h-unit text-fg focus:border-border-strong hover:border-border w-full border border-transparent px-1 text-center leading-none font-semibold outline-none"
+            className="h-unit text-fg focus:border-border-strong border-border w-full border px-1 text-center leading-none font-semibold outline-none"
+            style={{
+              color: remaining > 0 ? boxType.color : "",
+              borderColor: remaining > 0 ? boxType.color : "transparent",
+            }}
           />
           <NumberSlider
             prefix={`${placedCount}`}

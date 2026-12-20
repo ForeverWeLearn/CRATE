@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   Box,
   Boxes,
   Camera,
@@ -11,7 +12,9 @@ import {
   Sun,
   Undo2,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { OUTLINE_LIMITS } from "../../constants/defaults";
+import { navigate } from "../../router";
 import { usePackingStore } from "../../store/usePackingStore";
 import type { ProjectionMode, ViewPreset } from "../../types/packing";
 import { Button } from "../ui/Button";
@@ -32,10 +35,27 @@ const VIEW_PRESETS: Array<{ id: ViewPreset; label: string }> = [
 ];
 
 export function TopToolbar() {
+  const workspaceName = usePackingStore((s) => s.workspaceName);
+  const renameActiveWorkspace = usePackingStore((s) => s.renameActiveWorkspace);
   const preferences = usePackingStore((s) => s.preferences);
   const canUndo = usePackingStore((s) => s.undoStack.length > 0);
   const canRedo = usePackingStore((s) => s.redoStack.length > 0);
   const sidebarOpen = usePackingStore((s) => s.sidebarOpen);
+
+  const [draftName, setDraftName] = useState(workspaceName);
+
+  useEffect(() => {
+    setDraftName(workspaceName);
+  }, [workspaceName]);
+
+  const commitWorkspaceName = () => {
+    const clean = draftName.trim().toUpperCase();
+    if (clean && clean !== workspaceName) {
+      renameActiveWorkspace(clean);
+    } else {
+      setDraftName(workspaceName);
+    }
+  };
 
   const undo = usePackingStore((s) => s.undo);
   const redo = usePackingStore((s) => s.redo);
@@ -55,7 +75,31 @@ export function TopToolbar() {
 
   return (
     <header className="top-md left-md right-md gap-md fixed z-3 flex items-center justify-between">
-      <div className="bg-surface p-sm gap-xs flex border">
+      <div className="bg-surface p-sm gap-xs flex items-center border">
+        <Button
+          icon={<ArrowLeft size={16} />}
+          tooltip="WORKSPACES"
+          onClick={() => navigate("/")}
+        />
+        <input
+          type="text"
+          value={draftName}
+          aria-label="WORKSPACE NAME"
+          onChange={(e) => setDraftName(e.target.value)}
+          onBlur={commitWorkspaceName}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              commitWorkspaceName();
+              e.currentTarget.blur();
+            }
+            if (e.key === "Escape") {
+              setDraftName(workspaceName);
+              e.currentTarget.blur();
+            }
+          }}
+          className="h-unit text-fg focus:border-border-strong hover:border-border w-24 border border-transparent px-2 font-semibold tracking-wider uppercase outline-none"
+        />
+        <div className="ui-divider-v" />
         <Button
           icon={<Undo2 size={16} />}
           disabled={!canUndo}

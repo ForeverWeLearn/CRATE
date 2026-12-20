@@ -66,3 +66,23 @@ export interface PlacementResult {
   z: number;
   valid: boolean;
 }
+
+export interface WorkspaceData {
+  crate: CrateDimensions;
+  boxTypes: BoxType[];
+  placedBoxes: PlacedBox[];
+  preferences: WorkspacePreferences;
+  sidebarOpen: boolean;
+  layerCount: number;
+  activeLayer: number;
+  viewLayer: number | null;
+}
+
+export interface WorkspaceMeta {
+  id: string;
+  name: string;
+  updatedAt: number;
+  crate: CrateDimensions;
+  placedCount: number;
+  totalRequired: number;
+}
