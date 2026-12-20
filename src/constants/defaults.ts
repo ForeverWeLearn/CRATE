@@ -37,6 +37,11 @@ export const BOX_PALETTE: string[] = [
   "#65A30D", // Olive
   "#EA580C", // Rust
   "#4F46E5", // Indigo
+  "#0D9488", // Teal
+  "#9333EA", // Purple
+  "#C026D3", // Fuchsia
+  "#0284C7", // Sky
+  "#475569", // Slate
 ];
 
 export const MONOCHROME_SHADES: string[] = [
