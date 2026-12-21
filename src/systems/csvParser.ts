@@ -27,7 +27,7 @@ export function parseBoxCsv(raw: string): CsvParseResult {
   lines.forEach((line, index) => {
     const parts = line
       .replace(/^[^\p{L}\p{N}.-]+|[^\p{L}\p{N}.-]+$/gu, "")
-      .split(/[^\p{L}\p{N}.-]+/u)
+      .split(/[^\p{L}\p{N}.-]+|\t/u)
       .filter((p) => p.length > 0);
 
     if (parts.length !== 5) {
